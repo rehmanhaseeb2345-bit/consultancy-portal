@@ -1,0 +1,26 @@
+                                     QUERY PLAN                                     
+------------------------------------------------------------------------------------
+ Limit
+   ->  Index Scan Backward using pk_submission_review on submission_review
+         Index Cond: (submission_id = '00000000-0000-0000-0000-000000000038'::uuid)
+(3 rows)
+
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ Limit
+   ->  Index Scan Backward using pk_assignment_change on assignment_change
+         Index Cond: (case_id = '00000000-0000-0000-0000-00000000001f'::uuid)
+(3 rows)
+
+                               QUERY PLAN                               
+------------------------------------------------------------------------
+ Index Scan using ix_case_tasks_open on case_task
+   Index Cond: (case_id = '00000000-0000-0000-0000-00000000001f'::uuid)
+(2 rows)
+
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Index Scan using ix_recipient_inbox on portal_notification
+   Index Cond: ((recipient_account_id = '00000000-0000-0000-0000-000000000003'::uuid) AND (visible_from <= now()))
+(2 rows)
+

@@ -1,0 +1,117 @@
+const { once } = require('node:events');
+const { createServer } = require('node:http');
+const { createApp } = require('./app');
+const { loadConfig } = require('./config/env');
+const { createPool } = require('./db/pool');
+const { hasExpectedSchema } = require('./db/readiness');
+const { createApiRouter } = require('./routes/api');
+
+const shutdownTimeoutMs = 10000;
+
+function writeLog(record) {
+  const output = record.level === 'error' ? console.error : console.info;
+  output(JSON.stringify(record));
+}
+
+function run(config) {
+  function log(record) {
+    if (config.logLevel === 'info' ||
+        (config.logLevel === 'error' && record.level === 'error')) {
+      writeLog(record);
+    }
+  }
+
+  const pool = createPool(config, () => {
+    log({ level: 'error', event: 'idle_database_connection_failed' });
+  });
+  const server = createServer(createApp({ router: createApiRouter(pool), log }));
+  let stage = 'database';
+  let stopping = false;
+
+  const startup = (async () => {
+    if (!(await hasExpectedSchema(pool))) {
+      stage = 'schema_version';
+      throw new Error('Unexpected migration history');
+    }
+    if (stopping) return;
+
+    stage = 'listen';
+    const listening = once(server, 'listening');
+    server.listen(config.port, config.host);
+    await listening;
+    if (!stopping) {
+      log({ level: 'info', event: 'server_listening', host: config.host, port: config.port });
+    }
+  })();
+
+  function stop(reason, exitCode = 0) {
+    if (stopping) return;
+    stopping = true;
+    process.exitCode = exitCode;
+    log({ level: 'info', event: 'server_stopping', reason });
+
+    const deadline = setTimeout(() => {
+      server.closeAllConnections();
+      log({ level: 'error', event: 'shutdown_timed_out' });
+      process.exit(1);
+    }, shutdownTimeoutMs);
+
+    void (async () => {
+      try {
+        // If a signal arrives during startup, wait for the bounded preflight.
+        await startup.catch(() => {});
+        if (server.listening) {
+          await new Promise((resolve, reject) => {
+            server.close(error => error ? reject(error) : resolve());
+          });
+        }
+      } catch {
+        process.exitCode = 1;
+        log({ level: 'error', event: 'http_shutdown_failed' });
+      } finally {
+        try {
+          await pool.end();
+        } catch {
+          process.exitCode = 1;
+          log({ level: 'error', event: 'database_shutdown_failed' });
+        }
+        clearTimeout(deadline);
+        process.off('SIGINT', handleInterrupt);
+        process.off('SIGTERM', handleTerminate);
+        log({ level: 'info', event: 'server_stopped', exitCode: process.exitCode });
+      }
+    })();
+  }
+
+  const handleInterrupt = () => stop('SIGINT');
+  const handleTerminate = () => stop('SIGTERM');
+  process.on('SIGINT', handleInterrupt);
+  process.on('SIGTERM', handleTerminate);
+
+  void startup.catch(() => {
+    if (stopping) return;
+    log({ level: 'error', event: 'startup_failed', stage });
+    stop('startup_failure', 1);
+  });
+
+  server.on('error', () => {
+    if (server.listening && !stopping) {
+      log({ level: 'error', event: 'http_server_failed' });
+      stop('http_server_failure', 1);
+    }
+  });
+}
+
+function main() {
+  let config;
+  try {
+    config = loadConfig();
+  } catch (error) {
+    writeLog({ level: 'error', event: 'startup_failed', stage: 'configuration', message: error.message });
+    process.exitCode = 1;
+    return;
+  }
+  run(config);
+}
+
+main();

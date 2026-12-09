@@ -1,0 +1,18 @@
+{
+  "name": "consultancy-portal-backend",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env.app src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env.app src/server.js",
+    "test": "node --test tests/unit/*.test.js",
+    "db:local": "node db/local/setup.cjs",
+    "db:local:stop": "node db/local/setup.cjs stop",
+    "db:migrate": "node db/migrate.cjs",
+    "db:verify": "python3 tests/db/verify.py"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "knex": "3.3.0",
+    "pg": "8.23.1"
+  }
+}

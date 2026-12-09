@@ -1,0 +1,13 @@
+test	expected_wait	observed_wait	expected_B	actual_B	expected_state	actual_state	status
+C04 locked assignment numbering	yes	yes	COMMIT	COMMIT	true	true	PASS
+C04 duplicate explicit history number	yes	yes	23505	23505	true	true	PASS
+D02 simultaneous reviews	yes	yes	COMMIT	COMMIT	true	true	PASS
+D02 concurrent confirmed receipt numbering	yes	yes	COMMIT	COMMIT	true	true	PASS
+P02 locked progress revision numbering	yes	yes	COMMIT	COMMIT	true	true	PASS
+P01 stale second transition suppressed	yes	yes	COMMIT	COMMIT	true	true	PASS
+F02 two receipts preserve both increments	yes	yes	COMMIT	COMMIT	true	true	PASS
+I02 guarded redemption consumed once	yes	yes	COMMIT	COMMIT	true	true	PASS
+C03 concurrent duplicate live grants	yes	yes	23505	23505	true	true	PASS
+C03 serial revoke then regrant	yes	yes	COMMIT	COMMIT	true	true	PASS
+N01 identical reminder produces one alert	yes	yes	COMMIT	COMMIT	true	true	PASS
+N03 attempt numbers serialized; dispatch separate	yes	yes	COMMIT	COMMIT	true	true	PASS

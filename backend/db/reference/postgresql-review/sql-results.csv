@@ -1,0 +1,687 @@
+test,expected,actual,status,detail
+X03 NULL account.account_id,23502,23502,PASS,"null value in column ""account_id"" of relation ""account"" violates not-null constraint"
+X03 NULL account.auth_subject,23502,23502,PASS,"null value in column ""auth_subject"" of relation ""account"" violates not-null constraint"
+X03 NULL account.role,23502,23502,PASS,"null value in column ""role"" of relation ""account"" violates not-null constraint"
+X03 NULL account.access_state,23502,23502,PASS,"null value in column ""access_state"" of relation ""account"" violates not-null constraint"
+X03 NULL account.created_at,23502,23502,PASS,"null value in column ""created_at"" of relation ""account"" violates not-null constraint"
+X03 NULL account_invitation.invitation_id,23502,23502,PASS,"null value in column ""invitation_id"" of relation ""account_invitation"" violates not-null constraint"
+X03 NULL account_invitation.invitee_account_id,23502,23502,PASS,"null value in column ""invitee_account_id"" of relation ""account_invitation"" violates not-null constraint"
+X03 NULL account_invitation.issued_by_account_id,23502,23502,PASS,"null value in column ""issued_by_account_id"" of relation ""account_invitation"" violates not-null constraint"
+X03 NULL account_invitation.issued_at,23502,23502,PASS,"null value in column ""issued_at"" of relation ""account_invitation"" violates not-null constraint"
+X03 NULL account_invitation.expires_at,23502,23502,PASS,"null value in column ""expires_at"" of relation ""account_invitation"" violates not-null constraint"
+X03 NULL applicant_access_authorisation.authorisation_id,23502,23502,PASS,"null value in column ""authorisation_id"" of relation ""applicant_access_authorisation"" violates not-null constraint"
+X03 NULL applicant_access_authorisation.applicant_id,23502,23502,PASS,"null value in column ""applicant_id"" of relation ""applicant_access_authorisation"" violates not-null constraint"
+X03 NULL applicant_access_authorisation.grantee_client_id,23502,23502,PASS,"null value in column ""grantee_client_id"" of relation ""applicant_access_authorisation"" violates not-null constraint"
+X03 NULL applicant_access_authorisation.granted_at,23502,23502,PASS,"null value in column ""granted_at"" of relation ""applicant_access_authorisation"" violates not-null constraint"
+X03 NULL appointment.appointment_id,23502,23502,PASS,"null value in column ""appointment_id"" of relation ""appointment"" violates not-null constraint"
+X03 NULL appointment.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""appointment"" violates not-null constraint"
+X03 NULL appointment_change.appointment_id,23502,23502,PASS,"null value in column ""appointment_id"" of relation ""appointment_change"" violates not-null constraint"
+X03 NULL appointment_change.change_no,23502,23502,PASS,"null value in column ""change_no"" of relation ""appointment_change"" violates not-null constraint"
+X03 NULL appointment_change.title,23502,23502,PASS,"null value in column ""title"" of relation ""appointment_change"" violates not-null constraint"
+X03 NULL appointment_change.scheduled_for,23502,23502,PASS,"null value in column ""scheduled_for"" of relation ""appointment_change"" violates not-null constraint"
+X03 NULL appointment_change.time_zone,23502,23502,PASS,"null value in column ""time_zone"" of relation ""appointment_change"" violates not-null constraint"
+X03 NULL appointment_change.status,23502,23502,PASS,"null value in column ""status"" of relation ""appointment_change"" violates not-null constraint"
+X03 NULL appointment_change.client_visible,23502,23502,PASS,"null value in column ""client_visible"" of relation ""appointment_change"" violates not-null constraint"
+X03 NULL appointment_change.changed_by_account_id,23502,23502,PASS,"null value in column ""changed_by_account_id"" of relation ""appointment_change"" violates not-null constraint"
+X03 NULL appointment_change.changed_at,23502,23502,PASS,"null value in column ""changed_at"" of relation ""appointment_change"" violates not-null constraint"
+X03 NULL assignment_change.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""assignment_change"" violates not-null constraint"
+X03 NULL assignment_change.change_no,23502,23502,PASS,"null value in column ""change_no"" of relation ""assignment_change"" violates not-null constraint"
+X03 NULL assignment_change.changed_by_account_id,23502,23502,PASS,"null value in column ""changed_by_account_id"" of relation ""assignment_change"" violates not-null constraint"
+X03 NULL assignment_change.changed_at,23502,23502,PASS,"null value in column ""changed_at"" of relation ""assignment_change"" violates not-null constraint"
+X03 NULL audit_event.audit_event_id,23502,23502,PASS,"null value in column ""audit_event_id"" of relation ""audit_event"" violates not-null constraint"
+X03 NULL audit_event.actor_kind,23502,23502,PASS,"null value in column ""actor_kind"" of relation ""audit_event"" violates not-null constraint"
+X03 NULL audit_event.action,23502,23502,PASS,"null value in column ""action"" of relation ""audit_event"" violates not-null constraint"
+X03 NULL audit_event.target_kind,23502,23502,PASS,"null value in column ""target_kind"" of relation ""audit_event"" violates not-null constraint"
+X03 NULL audit_event.target_key,23502,23502,PASS,"null value in column ""target_key"" of relation ""audit_event"" violates not-null constraint"
+X03 NULL audit_event.occurred_at,23502,23502,PASS,"null value in column ""occurred_at"" of relation ""audit_event"" violates not-null constraint"
+X03 NULL case_applicant.applicant_id,23502,23502,PASS,"null value in column ""applicant_id"" of relation ""case_applicant"" violates not-null constraint"
+X03 NULL case_applicant.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""case_applicant"" violates not-null constraint"
+X03 NULL case_fee.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""case_fee"" violates not-null constraint"
+X03 NULL case_stage.stage_id,23502,23502,PASS,"null value in column ""stage_id"" of relation ""case_stage"" violates not-null constraint"
+X03 NULL case_stage.stage_name,23502,23502,PASS,"null value in column ""stage_name"" of relation ""case_stage"" violates not-null constraint"
+X03 NULL case_stage.stage_category,23502,23502,PASS,"null value in column ""stage_category"" of relation ""case_stage"" violates not-null constraint"
+X03 NULL case_stage.display_order,23502,23502,PASS,"null value in column ""display_order"" of relation ""case_stage"" violates not-null constraint"
+X03 NULL case_stage_change.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""case_stage_change"" violates not-null constraint"
+X03 NULL case_stage_change.change_no,23502,23502,PASS,"null value in column ""change_no"" of relation ""case_stage_change"" violates not-null constraint"
+X03 NULL case_stage_change.new_stage_id,23502,23502,PASS,"null value in column ""new_stage_id"" of relation ""case_stage_change"" violates not-null constraint"
+X03 NULL case_stage_change.changed_by_account_id,23502,23502,PASS,"null value in column ""changed_by_account_id"" of relation ""case_stage_change"" violates not-null constraint"
+X03 NULL case_stage_change.changed_at,23502,23502,PASS,"null value in column ""changed_at"" of relation ""case_stage_change"" violates not-null constraint"
+X03 NULL case_task.task_id,23502,23502,PASS,"null value in column ""task_id"" of relation ""case_task"" violates not-null constraint"
+X03 NULL case_task.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""case_task"" violates not-null constraint"
+X03 NULL case_task.created_by_account_id,23502,23502,PASS,"null value in column ""created_by_account_id"" of relation ""case_task"" violates not-null constraint"
+X03 NULL case_task.responsible_party,23502,23502,PASS,"null value in column ""responsible_party"" of relation ""case_task"" violates not-null constraint"
+X03 NULL case_task.title,23502,23502,PASS,"null value in column ""title"" of relation ""case_task"" violates not-null constraint"
+X03 NULL case_task.client_visible,23502,23502,PASS,"null value in column ""client_visible"" of relation ""case_task"" violates not-null constraint"
+X03 NULL case_task.completion_rule,23502,23502,PASS,"null value in column ""completion_rule"" of relation ""case_task"" violates not-null constraint"
+X03 NULL case_task.created_at,23502,23502,PASS,"null value in column ""created_at"" of relation ""case_task"" violates not-null constraint"
+X03 NULL checklist_template.template_id,23502,23502,PASS,"null value in column ""template_id"" of relation ""checklist_template"" violates not-null constraint"
+X03 NULL checklist_template.template_name,23502,23502,PASS,"null value in column ""template_name"" of relation ""checklist_template"" violates not-null constraint"
+X03 NULL checklist_template_item.template_item_id,23502,23502,PASS,"null value in column ""template_item_id"" of relation ""checklist_template_item"" violates not-null constraint"
+X03 NULL checklist_template_item.template_id,23502,23502,PASS,"null value in column ""template_id"" of relation ""checklist_template_item"" violates not-null constraint"
+X03 NULL checklist_template_item.display_order,23502,23502,PASS,"null value in column ""display_order"" of relation ""checklist_template_item"" violates not-null constraint"
+X03 NULL checklist_template_item.label,23502,23502,PASS,"null value in column ""label"" of relation ""checklist_template_item"" violates not-null constraint"
+X03 NULL client.client_id,23502,23502,PASS,"null value in column ""client_id"" of relation ""client"" violates not-null constraint"
+X03 NULL client.client_reference,23502,23502,PASS,"null value in column ""client_reference"" of relation ""client"" violates not-null constraint"
+X03 NULL client.full_name,23502,23502,PASS,"null value in column ""full_name"" of relation ""client"" violates not-null constraint"
+X03 NULL client.contact_phone,23502,23502,PASS,"null value in column ""contact_phone"" of relation ""client"" violates not-null constraint"
+X03 NULL client.registered_by_account_id,23502,23502,PASS,"null value in column ""registered_by_account_id"" of relation ""client"" violates not-null constraint"
+X03 NULL client.registered_at,23502,23502,PASS,"null value in column ""registered_at"" of relation ""client"" violates not-null constraint"
+X03 NULL consultancy_case.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""consultancy_case"" violates not-null constraint"
+X03 NULL consultancy_case.main_client_id,23502,23502,PASS,"null value in column ""main_client_id"" of relation ""consultancy_case"" violates not-null constraint"
+X03 NULL consultancy_case.country_id,23502,23502,PASS,"null value in column ""country_id"" of relation ""consultancy_case"" violates not-null constraint"
+X03 NULL consultancy_case.visa_type_id,23502,23502,PASS,"null value in column ""visa_type_id"" of relation ""consultancy_case"" violates not-null constraint"
+X03 NULL consultancy_case.current_stage_id,23502,23502,PASS,"null value in column ""current_stage_id"" of relation ""consultancy_case"" violates not-null constraint"
+X03 NULL consultancy_case.created_by_account_id,23502,23502,PASS,"null value in column ""created_by_account_id"" of relation ""consultancy_case"" violates not-null constraint"
+X03 NULL consultancy_case.opened_at,23502,23502,PASS,"null value in column ""opened_at"" of relation ""consultancy_case"" violates not-null constraint"
+X03 NULL consultancy_case.case_reference,23502,23502,PASS,"null value in column ""case_reference"" of relation ""consultancy_case"" violates not-null constraint"
+X03 NULL destination_country.country_id,23502,23502,PASS,"null value in column ""country_id"" of relation ""destination_country"" violates not-null constraint"
+X03 NULL destination_country.country_name,23502,23502,PASS,"null value in column ""country_name"" of relation ""destination_country"" violates not-null constraint"
+X03 NULL document_submission.submission_id,23502,23502,PASS,"null value in column ""submission_id"" of relation ""document_submission"" violates not-null constraint"
+X03 NULL document_submission.requirement_id,23502,23502,PASS,"null value in column ""requirement_id"" of relation ""document_submission"" violates not-null constraint"
+X03 NULL document_submission.version_no,23502,23502,PASS,"null value in column ""version_no"" of relation ""document_submission"" violates not-null constraint"
+X03 NULL document_submission.uploaded_by_account_id,23502,23502,PASS,"null value in column ""uploaded_by_account_id"" of relation ""document_submission"" violates not-null constraint"
+X03 NULL document_submission.received_at,23502,23502,PASS,"null value in column ""received_at"" of relation ""document_submission"" violates not-null constraint"
+X03 NULL document_submission.original_filename,23502,23502,PASS,"null value in column ""original_filename"" of relation ""document_submission"" violates not-null constraint"
+X03 NULL document_submission.size_bytes,23502,23502,PASS,"null value in column ""size_bytes"" of relation ""document_submission"" violates not-null constraint"
+X03 NULL document_submission.content_type,23502,23502,PASS,"null value in column ""content_type"" of relation ""document_submission"" violates not-null constraint"
+X03 NULL email_delivery_attempt.notification_id,23502,23502,PASS,"null value in column ""notification_id"" of relation ""email_delivery_attempt"" violates not-null constraint"
+X03 NULL email_delivery_attempt.attempt_no,23502,23502,PASS,"null value in column ""attempt_no"" of relation ""email_delivery_attempt"" violates not-null constraint"
+X03 NULL email_delivery_attempt.started_at,23502,23502,PASS,"null value in column ""started_at"" of relation ""email_delivery_attempt"" violates not-null constraint"
+X03 NULL email_delivery_attempt.outcome,23502,23502,PASS,"null value in column ""outcome"" of relation ""email_delivery_attempt"" violates not-null constraint"
+X03 NULL evidence_requirement.requirement_id,23502,23502,PASS,"null value in column ""requirement_id"" of relation ""evidence_requirement"" violates not-null constraint"
+X03 NULL evidence_requirement.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""evidence_requirement"" violates not-null constraint"
+X03 NULL evidence_requirement.created_by_account_id,23502,23502,PASS,"null value in column ""created_by_account_id"" of relation ""evidence_requirement"" violates not-null constraint"
+X03 NULL evidence_requirement.label,23502,23502,PASS,"null value in column ""label"" of relation ""evidence_requirement"" violates not-null constraint"
+X03 NULL evidence_requirement.client_visible,23502,23502,PASS,"null value in column ""client_visible"" of relation ""evidence_requirement"" violates not-null constraint"
+X03 NULL evidence_requirement.created_at,23502,23502,PASS,"null value in column ""created_at"" of relation ""evidence_requirement"" violates not-null constraint"
+X03 NULL fee_change.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""fee_change"" violates not-null constraint"
+X03 NULL fee_change.change_no,23502,23502,PASS,"null value in column ""change_no"" of relation ""fee_change"" violates not-null constraint"
+X03 NULL fee_change.change_kind,23502,23502,PASS,"null value in column ""change_kind"" of relation ""fee_change"" violates not-null constraint"
+X03 NULL fee_change.changed_by_account_id,23502,23502,PASS,"null value in column ""changed_by_account_id"" of relation ""fee_change"" violates not-null constraint"
+X03 NULL fee_change.changed_at,23502,23502,PASS,"null value in column ""changed_at"" of relation ""fee_change"" violates not-null constraint"
+X03 NULL portal_notification.notification_id,23502,23502,PASS,"null value in column ""notification_id"" of relation ""portal_notification"" violates not-null constraint"
+X03 NULL portal_notification.recipient_account_id,23502,23502,PASS,"null value in column ""recipient_account_id"" of relation ""portal_notification"" violates not-null constraint"
+X03 NULL portal_notification.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""portal_notification"" violates not-null constraint"
+X03 NULL portal_notification.alert_kind,23502,23502,PASS,"null value in column ""alert_kind"" of relation ""portal_notification"" violates not-null constraint"
+X03 NULL portal_notification.event_key,23502,23502,PASS,"null value in column ""event_key"" of relation ""portal_notification"" violates not-null constraint"
+X03 NULL portal_notification.created_at,23502,23502,PASS,"null value in column ""created_at"" of relation ""portal_notification"" violates not-null constraint"
+X03 NULL portal_notification.visible_from,23502,23502,PASS,"null value in column ""visible_from"" of relation ""portal_notification"" violates not-null constraint"
+X03 NULL private_case_note.note_id,23502,23502,PASS,"null value in column ""note_id"" of relation ""private_case_note"" violates not-null constraint"
+X03 NULL private_case_note.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""private_case_note"" violates not-null constraint"
+X03 NULL private_case_note.author_account_id,23502,23502,PASS,"null value in column ""author_account_id"" of relation ""private_case_note"" violates not-null constraint"
+X03 NULL private_case_note.note_text,23502,23502,PASS,"null value in column ""note_text"" of relation ""private_case_note"" violates not-null constraint"
+X03 NULL private_case_note.created_at,23502,23502,PASS,"null value in column ""created_at"" of relation ""private_case_note"" violates not-null constraint"
+X03 NULL progress_update_revision.update_id,23502,23502,PASS,"null value in column ""update_id"" of relation ""progress_update_revision"" violates not-null constraint"
+X03 NULL progress_update_revision.revision_no,23502,23502,PASS,"null value in column ""revision_no"" of relation ""progress_update_revision"" violates not-null constraint"
+X03 NULL progress_update_revision.action,23502,23502,PASS,"null value in column ""action"" of relation ""progress_update_revision"" violates not-null constraint"
+X03 NULL progress_update_revision.actor_account_id,23502,23502,PASS,"null value in column ""actor_account_id"" of relation ""progress_update_revision"" violates not-null constraint"
+X03 NULL progress_update_revision.recorded_at,23502,23502,PASS,"null value in column ""recorded_at"" of relation ""progress_update_revision"" violates not-null constraint"
+X03 NULL published_progress_update.update_id,23502,23502,PASS,"null value in column ""update_id"" of relation ""published_progress_update"" violates not-null constraint"
+X03 NULL published_progress_update.case_id,23502,23502,PASS,"null value in column ""case_id"" of relation ""published_progress_update"" violates not-null constraint"
+X03 NULL published_progress_update.publication_no,23502,23502,PASS,"null value in column ""publication_no"" of relation ""published_progress_update"" violates not-null constraint"
+X03 NULL submission_review.submission_id,23502,23502,PASS,"null value in column ""submission_id"" of relation ""submission_review"" violates not-null constraint"
+X03 NULL submission_review.review_no,23502,23502,PASS,"null value in column ""review_no"" of relation ""submission_review"" violates not-null constraint"
+X03 NULL submission_review.reviewer_account_id,23502,23502,PASS,"null value in column ""reviewer_account_id"" of relation ""submission_review"" violates not-null constraint"
+X03 NULL submission_review.reviewed_at,23502,23502,PASS,"null value in column ""reviewed_at"" of relation ""submission_review"" violates not-null constraint"
+X03 NULL submission_review.decision,23502,23502,PASS,"null value in column ""decision"" of relation ""submission_review"" violates not-null constraint"
+X03 NULL visa_type.visa_type_id,23502,23502,PASS,"null value in column ""visa_type_id"" of relation ""visa_type"" violates not-null constraint"
+X03 NULL visa_type.visa_type_name,23502,23502,PASS,"null value in column ""visa_type_name"" of relation ""visa_type"" violates not-null constraint"
+X04 orphan fk_account_invitation_1,23503,23503,PASS,fk_account_invitation_1
+X04 named orphan constraint fk_account_invitation_1,true,true,PASS,""
+X04 actions fk_account_invitation_1,true,true,PASS,""
+X04 orphan fk_account_invitation_2,23503,23503,PASS,fk_account_invitation_2
+X04 named orphan constraint fk_account_invitation_2,true,true,PASS,""
+X04 actions fk_account_invitation_2,true,true,PASS,""
+X04 orphan fk_applicant_access_authorisation_1,23503,23503,PASS,fk_applicant_access_authorisation_1
+X04 named orphan constraint fk_applicant_access_authorisation_1,true,true,PASS,""
+X04 actions fk_applicant_access_authorisation_1,true,true,PASS,""
+X04 orphan fk_applicant_access_authorisation_2,23503,23503,PASS,fk_applicant_access_authorisation_2
+X04 named orphan constraint fk_applicant_access_authorisation_2,true,true,PASS,""
+X04 actions fk_applicant_access_authorisation_2,true,true,PASS,""
+X04 orphan fk_appointment_1,23503,23503,PASS,fk_appointment_1
+X04 named orphan constraint fk_appointment_1,true,true,PASS,""
+X04 actions fk_appointment_1,true,true,PASS,""
+X04 orphan fk_appointment_2,23503,23503,PASS,fk_appointment_2
+X04 named orphan constraint fk_appointment_2,true,true,PASS,""
+X04 actions fk_appointment_2,true,true,PASS,""
+X04 orphan fk_appointment_change_1,23503,23503,PASS,fk_appointment_change_1
+X04 named orphan constraint fk_appointment_change_1,true,true,PASS,""
+X04 actions fk_appointment_change_1,true,true,PASS,""
+X04 orphan fk_appointment_change_2,23503,23503,PASS,fk_appointment_change_2
+X04 named orphan constraint fk_appointment_change_2,true,true,PASS,""
+X04 actions fk_appointment_change_2,true,true,PASS,""
+X04 orphan fk_assignment_change_1,23503,23503,PASS,fk_assignment_change_1
+X04 named orphan constraint fk_assignment_change_1,true,true,PASS,""
+X04 actions fk_assignment_change_1,true,true,PASS,""
+X04 orphan fk_assignment_change_2,23503,23503,PASS,fk_assignment_change_2
+X04 named orphan constraint fk_assignment_change_2,true,true,PASS,""
+X04 actions fk_assignment_change_2,true,true,PASS,""
+X04 orphan fk_assignment_change_3,23503,23503,PASS,fk_assignment_change_3
+X04 named orphan constraint fk_assignment_change_3,true,true,PASS,""
+X04 actions fk_assignment_change_3,true,true,PASS,""
+X04 orphan fk_audit_event_1,23503,23503,PASS,fk_audit_event_1
+X04 named orphan constraint fk_audit_event_1,true,true,PASS,""
+X04 actions fk_audit_event_1,true,true,PASS,""
+X04 orphan fk_audit_event_2,23503,23503,PASS,fk_audit_event_2
+X04 named orphan constraint fk_audit_event_2,true,true,PASS,""
+X04 actions fk_audit_event_2,true,true,PASS,""
+X04 orphan fk_audit_event_3,23503,23503,PASS,fk_audit_event_3
+X04 named orphan constraint fk_audit_event_3,true,true,PASS,""
+X04 actions fk_audit_event_3,true,true,PASS,""
+X04 orphan fk_case_applicant_1,23503,23503,PASS,fk_case_applicant_1
+X04 named orphan constraint fk_case_applicant_1,true,true,PASS,""
+X04 actions fk_case_applicant_1,true,true,PASS,""
+X04 orphan fk_case_applicant_2,23503,23503,PASS,fk_case_applicant_2
+X04 named orphan constraint fk_case_applicant_2,true,true,PASS,""
+X04 actions fk_case_applicant_2,true,true,PASS,""
+X04 orphan fk_case_fee_1,23503,23503,PASS,fk_case_fee_1
+X04 named orphan constraint fk_case_fee_1,true,true,PASS,""
+X04 actions fk_case_fee_1,true,true,PASS,""
+X04 orphan fk_case_stage_change_1,23503,23503,PASS,fk_case_stage_change_1
+X04 named orphan constraint fk_case_stage_change_1,true,true,PASS,""
+X04 actions fk_case_stage_change_1,true,true,PASS,""
+X04 orphan fk_case_stage_change_2,23503,23503,PASS,fk_case_stage_change_2
+X04 named orphan constraint fk_case_stage_change_2,true,true,PASS,""
+X04 actions fk_case_stage_change_2,true,true,PASS,""
+X04 orphan fk_case_stage_change_3,23503,23503,PASS,fk_case_stage_change_3
+X04 named orphan constraint fk_case_stage_change_3,true,true,PASS,""
+X04 actions fk_case_stage_change_3,true,true,PASS,""
+X04 orphan fk_case_stage_change_4,23503,23503,PASS,fk_case_stage_change_4
+X04 named orphan constraint fk_case_stage_change_4,true,true,PASS,""
+X04 actions fk_case_stage_change_4,true,true,PASS,""
+X04 orphan fk_case_task_1,23503,23503,PASS,fk_case_task_1
+X04 named orphan constraint fk_case_task_1,true,true,PASS,""
+X04 actions fk_case_task_1,true,true,PASS,""
+X04 orphan fk_case_task_2,23503,23503,PASS,fk_case_task_2
+X04 named orphan constraint fk_case_task_2,true,true,PASS,""
+X04 actions fk_case_task_2,true,true,PASS,""
+X04 orphan fk_case_task_3,23503,23503,PASS,fk_case_task_3
+X04 named orphan constraint fk_case_task_3,true,true,PASS,""
+X04 actions fk_case_task_3,true,true,PASS,""
+X04 orphan fk_case_task_4,23503,23503,PASS,fk_case_task_4
+X04 named orphan constraint fk_case_task_4,true,true,PASS,""
+X04 actions fk_case_task_4,true,true,PASS,""
+X04 orphan fk_case_task_5,23503,23503,PASS,fk_case_task_5
+X04 named orphan constraint fk_case_task_5,true,true,PASS,""
+X04 actions fk_case_task_5,true,true,PASS,""
+X04 orphan fk_checklist_template_item_1,23503,23503,PASS,fk_checklist_template_item_1
+X04 named orphan constraint fk_checklist_template_item_1,true,true,PASS,""
+X04 actions fk_checklist_template_item_1,true,true,PASS,""
+X04 orphan fk_client_1,23503,23503,PASS,fk_client_1
+X04 named orphan constraint fk_client_1,true,true,PASS,""
+X04 actions fk_client_1,true,true,PASS,""
+X04 orphan fk_client_2,23503,23503,PASS,fk_client_2
+X04 named orphan constraint fk_client_2,true,true,PASS,""
+X04 actions fk_client_2,true,true,PASS,""
+X04 orphan fk_consultancy_case_1,23503,23503,PASS,fk_consultancy_case_1
+X04 named orphan constraint fk_consultancy_case_1,true,true,PASS,""
+X04 actions fk_consultancy_case_1,true,true,PASS,""
+X04 orphan fk_consultancy_case_2,23503,23503,PASS,fk_consultancy_case_2
+X04 named orphan constraint fk_consultancy_case_2,true,true,PASS,""
+X04 actions fk_consultancy_case_2,true,true,PASS,""
+X04 orphan fk_consultancy_case_3,23503,23503,PASS,fk_consultancy_case_3
+X04 named orphan constraint fk_consultancy_case_3,true,true,PASS,""
+X04 actions fk_consultancy_case_3,true,true,PASS,""
+X04 orphan fk_consultancy_case_4,23503,23503,PASS,fk_consultancy_case_4
+X04 named orphan constraint fk_consultancy_case_4,true,true,PASS,""
+X04 actions fk_consultancy_case_4,true,true,PASS,""
+X04 orphan fk_consultancy_case_5,23503,23503,PASS,fk_consultancy_case_5
+X04 named orphan constraint fk_consultancy_case_5,true,true,PASS,""
+X04 actions fk_consultancy_case_5,true,true,PASS,""
+X04 orphan fk_consultancy_case_6,23503,23503,PASS,fk_consultancy_case_6
+X04 named orphan constraint fk_consultancy_case_6,true,true,PASS,""
+X04 actions fk_consultancy_case_6,true,true,PASS,""
+X04 orphan fk_document_submission_1,23503,23503,PASS,fk_document_submission_1
+X04 named orphan constraint fk_document_submission_1,true,true,PASS,""
+X04 actions fk_document_submission_1,true,true,PASS,""
+X04 orphan fk_document_submission_2,23503,23503,PASS,fk_document_submission_2
+X04 named orphan constraint fk_document_submission_2,true,true,PASS,""
+X04 actions fk_document_submission_2,true,true,PASS,""
+X04 orphan fk_email_delivery_attempt_1,23503,23503,PASS,fk_email_delivery_attempt_1
+X04 named orphan constraint fk_email_delivery_attempt_1,true,true,PASS,""
+X04 actions fk_email_delivery_attempt_1,true,true,PASS,""
+X04 orphan fk_evidence_requirement_1,23503,23503,PASS,fk_evidence_requirement_1
+X04 named orphan constraint fk_evidence_requirement_1,true,true,PASS,""
+X04 actions fk_evidence_requirement_1,true,true,PASS,""
+X04 orphan fk_evidence_requirement_2,23503,23503,PASS,fk_evidence_requirement_2
+X04 named orphan constraint fk_evidence_requirement_2,true,true,PASS,""
+X04 actions fk_evidence_requirement_2,true,true,PASS,""
+X04 orphan fk_evidence_requirement_3,23503,23503,PASS,fk_evidence_requirement_3
+X04 named orphan constraint fk_evidence_requirement_3,true,true,PASS,""
+X04 actions fk_evidence_requirement_3,true,true,PASS,""
+X04 orphan fk_evidence_requirement_4,23503,23503,PASS,fk_evidence_requirement_4
+X04 named orphan constraint fk_evidence_requirement_4,true,true,PASS,""
+X04 actions fk_evidence_requirement_4,true,true,PASS,""
+X04 orphan fk_fee_change_1,23503,23503,PASS,fk_fee_change_1
+X04 named orphan constraint fk_fee_change_1,true,true,PASS,""
+X04 actions fk_fee_change_1,true,true,PASS,""
+X04 orphan fk_fee_change_2,23503,23503,PASS,fk_fee_change_2
+X04 named orphan constraint fk_fee_change_2,true,true,PASS,""
+X04 actions fk_fee_change_2,true,true,PASS,""
+X04 orphan fk_portal_notification_1,23503,23503,PASS,fk_portal_notification_1
+X04 named orphan constraint fk_portal_notification_1,true,true,PASS,""
+X04 actions fk_portal_notification_1,true,true,PASS,""
+X04 orphan fk_portal_notification_2,23503,23503,PASS,fk_portal_notification_2
+X04 named orphan constraint fk_portal_notification_2,true,true,PASS,""
+X04 actions fk_portal_notification_2,true,true,PASS,""
+X04 orphan fk_portal_notification_3,23503,23503,PASS,fk_portal_notification_3
+X04 named orphan constraint fk_portal_notification_3,true,true,PASS,""
+X04 actions fk_portal_notification_3,true,true,PASS,""
+X04 orphan fk_portal_notification_4,23503,23503,PASS,fk_portal_notification_4
+X04 named orphan constraint fk_portal_notification_4,true,true,PASS,""
+X04 actions fk_portal_notification_4,true,true,PASS,""
+X04 orphan fk_portal_notification_5,23503,23503,PASS,fk_portal_notification_5
+X04 named orphan constraint fk_portal_notification_5,true,true,PASS,""
+X04 actions fk_portal_notification_5,true,true,PASS,""
+X04 orphan fk_portal_notification_6,23503,23503,PASS,fk_portal_notification_6
+X04 named orphan constraint fk_portal_notification_6,true,true,PASS,""
+X04 actions fk_portal_notification_6,true,true,PASS,""
+X04 orphan fk_portal_notification_7,23503,23503,PASS,fk_portal_notification_7
+X04 named orphan constraint fk_portal_notification_7,true,true,PASS,""
+X04 actions fk_portal_notification_7,true,true,PASS,""
+X04 orphan fk_private_case_note_1,23503,23503,PASS,fk_private_case_note_1
+X04 named orphan constraint fk_private_case_note_1,true,true,PASS,""
+X04 actions fk_private_case_note_1,true,true,PASS,""
+X04 orphan fk_private_case_note_2,23503,23503,PASS,fk_private_case_note_2
+X04 named orphan constraint fk_private_case_note_2,true,true,PASS,""
+X04 actions fk_private_case_note_2,true,true,PASS,""
+X04 orphan fk_progress_update_revision_1,23503,23503,PASS,fk_progress_update_revision_1
+X04 named orphan constraint fk_progress_update_revision_1,true,true,PASS,""
+X04 actions fk_progress_update_revision_1,true,true,PASS,""
+X04 orphan fk_progress_update_revision_2,23503,23503,PASS,fk_progress_update_revision_2
+X04 named orphan constraint fk_progress_update_revision_2,true,true,PASS,""
+X04 actions fk_progress_update_revision_2,true,true,PASS,""
+X04 orphan fk_progress_update_revision_3,23503,23503,PASS,fk_progress_update_revision_3
+X04 named orphan constraint fk_progress_update_revision_3,true,true,PASS,""
+X04 actions fk_progress_update_revision_3,true,true,PASS,""
+X04 orphan fk_published_progress_update_1,23503,23503,PASS,fk_published_progress_update_1
+X04 named orphan constraint fk_published_progress_update_1,true,true,PASS,""
+X04 actions fk_published_progress_update_1,true,true,PASS,""
+X04 orphan fk_submission_review_1,23503,23503,PASS,fk_submission_review_1
+X04 named orphan constraint fk_submission_review_1,true,true,PASS,""
+X04 actions fk_submission_review_1,true,true,PASS,""
+X04 orphan fk_submission_review_2,23503,23503,PASS,fk_submission_review_2
+X04 named orphan constraint fk_submission_review_2,true,true,PASS,""
+X04 actions fk_submission_review_2,true,true,PASS,""
+X06 duplicate primary key account,23505,23505,PASS,pk_account
+X06 duplicate primary key account_invitation,23505,23505,PASS,pk_account_invitation
+X06 duplicate primary key applicant_access_authorisation,23505,23505,PASS,pk_applicant_access_authorisation
+X06 duplicate primary key appointment,23505,23505,PASS,pk_appointment
+X06 duplicate primary key appointment_change,23505,23505,PASS,pk_appointment_change
+X06 duplicate primary key assignment_change,23505,23505,PASS,pk_assignment_change
+X06 duplicate primary key audit_event,23505,23505,PASS,pk_audit_event
+X06 duplicate primary key case_applicant,23505,23505,PASS,pk_case_applicant
+X06 duplicate primary key case_fee,23505,23505,PASS,pk_case_fee
+X06 duplicate primary key case_stage,23505,23505,PASS,pk_case_stage
+X06 duplicate primary key case_stage_change,23505,23505,PASS,pk_case_stage_change
+X06 duplicate primary key case_task,23505,23505,PASS,pk_case_task
+X06 duplicate primary key checklist_template,23505,23505,PASS,pk_checklist_template
+X06 duplicate primary key checklist_template_item,23505,23505,PASS,pk_checklist_template_item
+X06 duplicate primary key client,23505,23505,PASS,pk_client
+X06 duplicate primary key consultancy_case,23505,23505,PASS,pk_consultancy_case
+X06 duplicate primary key destination_country,23505,23505,PASS,pk_destination_country
+X06 duplicate primary key document_submission,23505,23505,PASS,pk_document_submission
+X06 duplicate primary key email_delivery_attempt,23505,23505,PASS,pk_email_delivery_attempt
+X06 duplicate primary key evidence_requirement,23505,23505,PASS,pk_evidence_requirement
+X06 duplicate primary key fee_change,23505,23505,PASS,pk_fee_change
+X06 duplicate primary key portal_notification,23505,23505,PASS,pk_portal_notification
+X06 duplicate primary key private_case_note,23505,23505,PASS,pk_private_case_note
+X06 duplicate primary key progress_update_revision,23505,23505,PASS,pk_progress_update_revision
+X06 duplicate primary key published_progress_update,23505,23505,PASS,pk_published_progress_update
+X06 duplicate primary key submission_review,23505,23505,PASS,pk_submission_review
+X06 duplicate primary key visa_type,23505,23505,PASS,pk_visa_type
+X06 duplicate alternate account auth_subject,23505,23505,PASS,uq_account_1
+X06 duplicate alternate client client_reference,23505,23505,PASS,uq_client_1
+X06 duplicate alternate client account_id,23505,23505,PASS,uq_client_2
+X06 duplicate alternate destination_country country_name,23505,23505,PASS,uq_destination_country_1
+X06 duplicate alternate visa_type visa_type_name,23505,23505,PASS,uq_visa_type_1
+"X06 candidate key consultancy_case case_id,main_client_id",ACCEPT,ACCEPT,PASS,""
+X06 duplicate alternate consultancy_case case_reference,23505,23505,PASS,uq_consultancy_case_2
+"X06 candidate key case_applicant case_id,applicant_id",ACCEPT,ACCEPT,PASS,""
+"X06 duplicate alternate case_applicant case_id,main_client_id",23505,23505,PASS,uq_case_applicant_2
+"X06 candidate key evidence_requirement case_id,requirement_id",ACCEPT,ACCEPT,PASS,""
+X06 duplicate alternate document_submission storage_key,23505,23505,PASS,uq_document_submission_1
+"X06 duplicate alternate document_submission requirement_id,version_no",23505,23505,PASS,uq_document_submission_2
+X06 duplicate alternate case_stage stage_name,23505,23505,PASS,uq_case_stage_1
+"X06 duplicate alternate published_progress_update case_id,publication_no",23505,23505,PASS,uq_published_progress_update_1
+"X06 duplicate alternate portal_notification recipient_account_id,event_key",23505,23505,PASS,uq_portal_notification_1
+I01 offline case and shared contact,ACCEPT,ACCEPT,PASS,""
+I01 later account link,ACCEPT,ACCEPT,PASS,""
+GAP I01 staff as client account,REJECT,ACCEPT,FAIL,""
+I01 multiple unlinked clients and generated defaults,ACCEPT,ACCEPT,PASS,""
+I01 blank role name,23514,23514,PASS,ck_account_display_name_nonblank
+I02 expiry boundary,23514,23514,PASS,ck_account_invitation_redemption
+I02 before issue,23514,23514,PASS,ck_account_invitation_redemption
+I02 revoke and redeem,23514,23514,PASS,ck_account_invitation_one_end
+I02 resend retains both invitations,ACCEPT,ACCEPT,PASS,""
+GAP I03 unassigned employee writes historical private note,REJECT,ACCEPT,FAIL,""
+GAP I03 client as reviewer,REJECT,ACCEPT,FAIL,""
+I03 disable preserves actor history,ACCEPT,ACCEPT,PASS,""
+X04 preserve referenced account,23503,23503,PASS,fk_account_invitation_2
+X04 preserve referenced consultancy_case,23503,23503,PASS,fk_appointment_1
+X04 preserve referenced document_submission,23503,23503,PASS,fk_submission_review_2
+X04 preserve referenced audit_event,23503,23503,PASS,fk_audit_event_3
+X04 preserve referenced case_fee,23503,23503,PASS,fk_fee_change_1
+X04 preserve referenced checklist_template_item,23503,23503,PASS,fk_evidence_requirement_4
+X04 preserve referenced destination_country,23503,23503,PASS,fk_consultancy_case_1
+X04 block used account key update,23503,23503,PASS,fk_account_invitation_2
+C01 current family sizes,ACCEPT,ACCEPT,PASS,""
+C01 wrong main contact,23503,23503,PASS,fk_case_applicant_2
+C01 second own applicant,23505,23505,PASS,uq_case_applicant_2
+C01 removed main applicant,23514,23514,PASS,ck_case_applicant_active_link
+C02 mixed outcomes and no decision,ACCEPT,ACCEPT,PASS,""
+C02 same prior case,23514,23514,PASS,ck_consultancy_case_prior_distinct
+GAP C02 circular prior chain,REJECT,ACCEPT,FAIL,""
+C02 retire country preserve existing case,ACCEPT,ACCEPT,PASS,""
+GAP C03 unrelated grant,REJECT,ACCEPT,FAIL,""
+C03 duplicate live grant,23505,23505,PASS,uq_current_applicant_grant
+C03 grant revoke and regrant,ACCEPT,ACCEPT,PASS,""
+GAP C03 request for removed applicant,REJECT,ACCEPT,FAIL,""
+C04 reassignment then unassignment,ACCEPT,ACCEPT,PASS,""
+D01 cross-case applicant,23503,23503,PASS,fk_evidence_requirement_2
+D01 snapshot survives template edit and retirement,ACCEPT,ACCEPT,PASS,""
+D02 invalid review choice,23514,23514,PASS,ck_submission_review_decision_values
+D03 replacement needs text,23514,23514,PASS,ck_submission_review_replacement_feedback
+D03 whitespace feedback,23514,23514,PASS,ck_submission_review_feedback_nonblank
+D03 key cleared prematurely,23514,23514,PASS,ck_document_submission_key_lifetime
+D03 purge both keys and retain latest result,ACCEPT,ACCEPT,PASS,""
+D03 invalidate latest without fallback,ACCEPT,ACCEPT,PASS,""
+GAP D03 re-review obsolete version,REJECT,ACCEPT,FAIL,""
+D03 negative size,23514,23514,PASS,ck_document_submission_size
+X05 zero-byte draft boundary,ACCEPT,ACCEPT,PASS,""
+X05 byte overflow,22003,22003,PASS,bigint out of range
+X05 history overflow,22003,22003,PASS,integer out of range
+X05 nonpositive version,23514,23514,PASS,ck_document_submission_version_no_positive
+P01 missing previous stage,23514,23514,PASS,ck_case_stage_change_opening
+GAP P01 stale previous stage and current snapshot mismatch,REJECT,ACCEPT,FAIL,""
+P01 close rename reopen and preserve chain,ACCEPT,ACCEPT,PASS,""
+P02 correct then withdraw preserves original position,ACCEPT,ACCEPT,PASS,""
+P02 empty publication,23514,23514,PASS,ck_progress_update_revision_content
+W01/W02 requirement scope,ACCEPT,ACCEPT,PASS,""
+W01/W02 applicant scope,ACCEPT,ACCEPT,PASS,""
+W01/W02 both scopes,23514,23514,PASS,ck_case_task_exclusive_scope
+W01/W02 foreign requirement,23503,23503,PASS,fk_case_task_3
+W01/W02 foreign applicant,23503,23503,PASS,fk_case_task_2
+W01/W02 unassigned staff,ACCEPT,ACCEPT,PASS,""
+W01/W02 client with staff assignee,23514,23514,PASS,ck_case_task_staff_assignment
+W01/W02 date only,ACCEPT,ACCEPT,PASS,""
+W01/W02 exact and zone,ACCEPT,ACCEPT,PASS,""
+W01/W02 both deadline forms,23514,23514,PASS,ck_case_task_deadline
+W01/W02 missing zone,23514,23514,PASS,ck_case_task_deadline_zone
+W01/W02 orphan zone,23514,23514,PASS,ck_case_task_deadline_zone
+W01/W02 both terminal states,23514,23514,PASS,ck_case_task_one_end
+W02 Pakistan date changes at 19 UTC,ACCEPT,ACCEPT,PASS,""
+GAP W02 unknown named zone,REJECT,ACCEPT,FAIL,""
+W03 foreign booking applicant,23503,23503,PASS,fk_appointment_2
+W03 reschedule and cancel latest booking,ACCEPT,ACCEPT,PASS,""
+F01 pair NULL / NULL,ACCEPT,ACCEPT,PASS,""
+F01 pair 0 / 0,ACCEPT,ACCEPT,PASS,""
+F01 pair 150000 / 0,ACCEPT,ACCEPT,PASS,""
+F01 pair 150000 / 50000,ACCEPT,ACCEPT,PASS,""
+F01 pair 150000 / 150000,ACCEPT,ACCEPT,PASS,""
+F01 pair -1 / 0,23514,23514,PASS,ck_case_fee_pair
+F01 pair 1 / -1,23514,23514,PASS,ck_case_fee_pair
+F01 pair 1 / 2,23514,23514,PASS,ck_case_fee_pair
+F01 pair 1 / NULL,23514,23514,PASS,ck_case_fee_pair
+F01 pair NULL / 1,23514,23514,PASS,ck_case_fee_pair
+F01 pair 9999999999.99 / 0,ACCEPT,ACCEPT,PASS,""
+F01 pair 10000000000 / 0,23514,23514,PASS,ck_case_fee_pair
+F01 pair 1.009 / 0,23514,23514,PASS,ck_case_fee_pair
+F01 pair 1 / 0.009,23514,23514,PASS,ck_case_fee_pair
+F01 pair NaN / NaN,23514,23514,PASS,ck_case_fee_pair
+F01 pair Infinity / 0,23514,23514,PASS,ck_case_fee_pair
+F01 proposed typmod rounds input,ACCEPT,ACCEPT,PASS,""
+F02 clear exclude and restore agreement,ACCEPT,ACCEPT,PASS,""
+F02 blank reason,23514,23514,PASS,ck_fee_change_reason_nonblank
+F02 half-null prior history,23514,23514,PASS,ck_fee_change_previous_pair
+GAP F02 history previous differs from current,REJECT,ACCEPT,FAIL,""
+A01 human requires actor,23514,23514,PASS,ck_audit_event_human_actor
+A01 self correction,23514,23514,PASS,ck_audit_event_different_event
+GAP A01 future target and correction cycle,REJECT,ACCEPT,FAIL,""
+A01 JSON array not object,23514,23514,PASS,ck_audit_event_object_detail
+GAP A01 unrestricted history writer edits note or audit,REJECT,ACCEPT,FAIL,""
+N01 zero sources,23514,23514,PASS,ck_portal_notification_kind_source
+N01 two sources,23514,23514,PASS,ck_portal_notification_one_source
+N01 wrong kind,23514,23514,PASS,ck_portal_notification_kind_source
+N01 orphan review number,23503,23503,PASS,fk_portal_notification_5
+N01 missing review half,23503,23503,PASS,fk_portal_notification_5
+N01 orphan revision number,23503,23503,PASS,fk_portal_notification_7
+N01 orphan appointment number,23503,23503,PASS,fk_portal_notification_1
+GAP N01 wrong case requirement,REJECT,ACCEPT,FAIL,""
+GAP N01 wrong case review,REJECT,ACCEPT,FAIL,""
+GAP N01 wrong case progress,REJECT,ACCEPT,FAIL,""
+GAP N01 wrong case task,REJECT,ACCEPT,FAIL,""
+GAP N01 wrong case appointment,REJECT,ACCEPT,FAIL,""
+GAP N01 wrong recipient,REJECT,ACCEPT,FAIL,""
+N01 uniqueness is scoped per recipient,ACCEPT,ACCEPT,PASS,""
+N03 two attempts same alert,ACCEPT,ACCEPT,PASS,""
+N03 finish before start,23514,23514,PASS,ck_email_delivery_attempt_finish_order
+N03 success with failure code,23514,23514,PASS,ck_email_delivery_attempt_failure_only
+N03 pending but finished,23514,23514,PASS,ck_email_delivery_attempt_finish_state
+N03 retry before failure,23514,23514,PASS,ck_email_delivery_attempt_retry_order
+X08 rollback P01 stage,23505,23505,PASS,pk_case_stage_change
+X08 state after P01 stage,ACCEPT,ACCEPT,PASS,""
+X08 rollback F02 fee,23505,23505,PASS,pk_fee_change
+X08 state after F02 fee,ACCEPT,ACCEPT,PASS,""
+X08 rollback D02/N01 receipt and alert,23505,23505,PASS,pk_portal_notification
+X08 state after D02/N01 receipt and alert,ACCEPT,ACCEPT,PASS,""
+N01 all five sources resolve to owning case,true,true,PASS,""
+N01 guarded wrong-case insert selects no row,ACCEPT,ACCEPT,PASS,""
+X07 client entitled to visible family request only,true,true,PASS,""
+C03/D02/N02 revoked grant removes download and alert eligibility,ACCEPT,ACCEPT,PASS,""
+C03 own applicant and shared visible request need no grant,ACCEPT,ACCEPT,PASS,""
+I03 disabled account excluded by read predicate,ACCEPT,ACCEPT,PASS,""
+C03 guarded grant refuses unrelated client,ACCEPT,ACCEPT,PASS,""
+D02 receipt re-review and purge lifecycle,ACCEPT,ACCEPT,PASS,""
+P02 last effective stage survives message-only item and withdrawal,ACCEPT,ACCEPT,PASS,""
+W02 completed work excluded from overdue list,ACCEPT,ACCEPT,PASS,""
+W02 trusted named-zone lookup rejects unknown input,ACCEPT,ACCEPT,PASS,""
+W03/N02 due reminder and last-moment authority check,ACCEPT,ACCEPT,PASS,""
+W03/N02 reschedule short notice suppresses stale and new reminder,ACCEPT,ACCEPT,PASS,""
+"N02 guarded read recipient, schedule and suppression",ACCEPT,ACCEPT,PASS,""
+A01 restricted DB role cannot rewrite audit,42501,42501,PASS,permission denied for table audit_event
+A01 restricted DB role cannot delete audit,42501,42501,PASS,permission denied for table audit_event
+A01 restricted DB role cannot read private notes,42501,42501,PASS,permission denied for table private_case_note
+A01 restricted DB role can append audit,ACCEPT,ACCEPT,PASS,""
+I02 verified live first activation and sibling resend,ACCEPT,ACCEPT,PASS,""
+C03 removed applicant guarded new work direct and via request,ACCEPT,ACCEPT,PASS,""
+D03 current usable review guard excludes stale and purged file,ACCEPT,ACCEPT,PASS,""
+A01 restricted audit role cannot truncate,42501,42501,PASS,permission denied for table audit_event
+X03 optional NULL account.display_name,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL account.activated_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL account_invitation.redeemed_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL account_invitation.revoked_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL applicant_access_authorisation.revoked_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL appointment.applicant_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL appointment_change.instructions,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL assignment_change.assignee_account_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL audit_event.actor_account_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL audit_event.case_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL audit_event.corrects_event_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL audit_event.change_detail,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_applicant.full_name,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_applicant.main_client_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_applicant.relationship_to_main_client,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_applicant.submitted_on,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_applicant.official_outcome,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_applicant.decision_on,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_applicant.removed_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_fee.agreed_amount,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_fee.total_received,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_stage.retired_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_stage_change.previous_stage_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_task.requirement_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_task.applicant_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_task.responsible_staff_account_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_task.instructions,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_task.due_on,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_task.due_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_task.due_time_zone,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_task.completed_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL case_task.cancelled_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL checklist_template.retired_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL checklist_template_item.instructions,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL checklist_template_item.retired_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL client.account_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL client.contact_email,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL client.preferred_language,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL consultancy_case.prior_case_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL destination_country.retired_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL document_submission.storage_key,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL document_submission.invalidated_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL document_submission.invalidation_reason,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL document_submission.purged_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL email_delivery_attempt.finished_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL email_delivery_attempt.safe_failure_code,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL email_delivery_attempt.retry_after,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL evidence_requirement.source_template_item_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL evidence_requirement.applicant_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL evidence_requirement.instructions,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL evidence_requirement.retired_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL fee_change.previous_agreed_amount,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL fee_change.previous_total_received,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL fee_change.new_agreed_amount,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL fee_change.new_total_received,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL fee_change.reason,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.requirement_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.submission_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.review_no,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.update_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.revision_no,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.task_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.appointment_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.change_no,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.read_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL portal_notification.suppressed_at,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL progress_update_revision.published_stage_id,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL progress_update_revision.client_message,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL submission_review.feedback,ACCEPT,ACCEPT,PASS,""
+X03 optional NULL visa_type.retired_at,ACCEPT,ACCEPT,PASS,""
+X04 isolated parent delete fk_account_invitation_1,23503,23503,PASS,fk_child_invitee_account_id_fkey
+X04 isolated parent key edit fk_account_invitation_1,23503,23503,PASS,fk_child_invitee_account_id_fkey
+X04 isolated parent delete fk_account_invitation_2,23503,23503,PASS,fk_child_issued_by_account_id_fkey
+X04 isolated parent key edit fk_account_invitation_2,23503,23503,PASS,fk_child_issued_by_account_id_fkey
+X04 isolated parent delete fk_applicant_access_authorisation_1,23503,23503,PASS,fk_child_applicant_id_fkey
+X04 isolated parent key edit fk_applicant_access_authorisation_1,23503,23503,PASS,fk_child_applicant_id_fkey
+X04 isolated parent delete fk_applicant_access_authorisation_2,23503,23503,PASS,fk_child_grantee_client_id_fkey
+X04 isolated parent key edit fk_applicant_access_authorisation_2,23503,23503,PASS,fk_child_grantee_client_id_fkey
+X04 isolated parent delete fk_appointment_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_appointment_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_appointment_2,23503,23503,PASS,fk_child_case_id_applicant_id_fkey
+X04 isolated parent key edit fk_appointment_2,23503,23503,PASS,fk_child_case_id_applicant_id_fkey
+X04 isolated parent delete fk_appointment_change_1,23503,23503,PASS,fk_child_appointment_id_fkey
+X04 isolated parent key edit fk_appointment_change_1,23503,23503,PASS,fk_child_appointment_id_fkey
+X04 isolated parent delete fk_appointment_change_2,23503,23503,PASS,fk_child_changed_by_account_id_fkey
+X04 isolated parent key edit fk_appointment_change_2,23503,23503,PASS,fk_child_changed_by_account_id_fkey
+X04 isolated parent delete fk_assignment_change_1,23503,23503,PASS,fk_child_assignee_account_id_fkey
+X04 isolated parent key edit fk_assignment_change_1,23503,23503,PASS,fk_child_assignee_account_id_fkey
+X04 isolated parent delete fk_assignment_change_2,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_assignment_change_2,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_assignment_change_3,23503,23503,PASS,fk_child_changed_by_account_id_fkey
+X04 isolated parent key edit fk_assignment_change_3,23503,23503,PASS,fk_child_changed_by_account_id_fkey
+X04 isolated parent delete fk_audit_event_1,23503,23503,PASS,fk_child_actor_account_id_fkey
+X04 isolated parent key edit fk_audit_event_1,23503,23503,PASS,fk_child_actor_account_id_fkey
+X04 isolated parent delete fk_audit_event_2,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_audit_event_2,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_audit_event_3,23503,23503,PASS,fk_child_corrects_event_id_fkey
+X04 isolated parent key edit fk_audit_event_3,23503,23503,PASS,fk_child_corrects_event_id_fkey
+X04 isolated parent delete fk_case_applicant_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_case_applicant_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_case_applicant_2,23503,23503,PASS,fk_child_case_id_main_client_id_fkey
+X04 isolated parent key edit fk_case_applicant_2,23503,23503,PASS,fk_child_case_id_main_client_id_fkey
+X04 isolated parent delete fk_case_fee_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_case_fee_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_case_stage_change_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_case_stage_change_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_case_stage_change_2,23503,23503,PASS,fk_child_changed_by_account_id_fkey
+X04 isolated parent key edit fk_case_stage_change_2,23503,23503,PASS,fk_child_changed_by_account_id_fkey
+X04 isolated parent delete fk_case_stage_change_3,23503,23503,PASS,fk_child_new_stage_id_fkey
+X04 isolated parent key edit fk_case_stage_change_3,23503,23503,PASS,fk_child_new_stage_id_fkey
+X04 isolated parent delete fk_case_stage_change_4,23503,23503,PASS,fk_child_previous_stage_id_fkey
+X04 isolated parent key edit fk_case_stage_change_4,23503,23503,PASS,fk_child_previous_stage_id_fkey
+X04 isolated parent delete fk_case_task_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_case_task_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_case_task_2,23503,23503,PASS,fk_child_case_id_applicant_id_fkey
+X04 isolated parent key edit fk_case_task_2,23503,23503,PASS,fk_child_case_id_applicant_id_fkey
+X04 isolated parent delete fk_case_task_3,23503,23503,PASS,fk_child_case_id_requirement_id_fkey
+X04 isolated parent key edit fk_case_task_3,23503,23503,PASS,fk_child_case_id_requirement_id_fkey
+X04 isolated parent delete fk_case_task_4,23503,23503,PASS,fk_child_created_by_account_id_fkey
+X04 isolated parent key edit fk_case_task_4,23503,23503,PASS,fk_child_created_by_account_id_fkey
+X04 isolated parent delete fk_case_task_5,23503,23503,PASS,fk_child_responsible_staff_account_id_fkey
+X04 isolated parent key edit fk_case_task_5,23503,23503,PASS,fk_child_responsible_staff_account_id_fkey
+X04 isolated parent delete fk_checklist_template_item_1,23503,23503,PASS,fk_child_template_id_fkey
+X04 isolated parent key edit fk_checklist_template_item_1,23503,23503,PASS,fk_child_template_id_fkey
+X04 isolated parent delete fk_client_1,23503,23503,PASS,fk_child_account_id_fkey
+X04 isolated parent key edit fk_client_1,23503,23503,PASS,fk_child_account_id_fkey
+X04 isolated parent delete fk_client_2,23503,23503,PASS,fk_child_registered_by_account_id_fkey
+X04 isolated parent key edit fk_client_2,23503,23503,PASS,fk_child_registered_by_account_id_fkey
+X04 isolated parent delete fk_consultancy_case_1,23503,23503,PASS,fk_child_country_id_fkey
+X04 isolated parent key edit fk_consultancy_case_1,23503,23503,PASS,fk_child_country_id_fkey
+X04 isolated parent delete fk_consultancy_case_2,23503,23503,PASS,fk_child_created_by_account_id_fkey
+X04 isolated parent key edit fk_consultancy_case_2,23503,23503,PASS,fk_child_created_by_account_id_fkey
+X04 isolated parent delete fk_consultancy_case_3,23503,23503,PASS,fk_child_current_stage_id_fkey
+X04 isolated parent key edit fk_consultancy_case_3,23503,23503,PASS,fk_child_current_stage_id_fkey
+X04 isolated parent delete fk_consultancy_case_4,23503,23503,PASS,fk_child_main_client_id_fkey
+X04 isolated parent key edit fk_consultancy_case_4,23503,23503,PASS,fk_child_main_client_id_fkey
+X04 isolated parent delete fk_consultancy_case_5,23503,23503,PASS,fk_child_prior_case_id_fkey
+X04 isolated parent key edit fk_consultancy_case_5,23503,23503,PASS,fk_child_prior_case_id_fkey
+X04 isolated parent delete fk_consultancy_case_6,23503,23503,PASS,fk_child_visa_type_id_fkey
+X04 isolated parent key edit fk_consultancy_case_6,23503,23503,PASS,fk_child_visa_type_id_fkey
+X04 isolated parent delete fk_document_submission_1,23503,23503,PASS,fk_child_requirement_id_fkey
+X04 isolated parent key edit fk_document_submission_1,23503,23503,PASS,fk_child_requirement_id_fkey
+X04 isolated parent delete fk_document_submission_2,23503,23503,PASS,fk_child_uploaded_by_account_id_fkey
+X04 isolated parent key edit fk_document_submission_2,23503,23503,PASS,fk_child_uploaded_by_account_id_fkey
+X04 isolated parent delete fk_email_delivery_attempt_1,23503,23503,PASS,fk_child_notification_id_fkey
+X04 isolated parent key edit fk_email_delivery_attempt_1,23503,23503,PASS,fk_child_notification_id_fkey
+X04 isolated parent delete fk_evidence_requirement_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_evidence_requirement_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_evidence_requirement_2,23503,23503,PASS,fk_child_case_id_applicant_id_fkey
+X04 isolated parent key edit fk_evidence_requirement_2,23503,23503,PASS,fk_child_case_id_applicant_id_fkey
+X04 isolated parent delete fk_evidence_requirement_3,23503,23503,PASS,fk_child_created_by_account_id_fkey
+X04 isolated parent key edit fk_evidence_requirement_3,23503,23503,PASS,fk_child_created_by_account_id_fkey
+X04 isolated parent delete fk_evidence_requirement_4,23503,23503,PASS,fk_child_source_template_item_id_fkey
+X04 isolated parent key edit fk_evidence_requirement_4,23503,23503,PASS,fk_child_source_template_item_id_fkey
+X04 isolated parent delete fk_fee_change_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_fee_change_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_fee_change_2,23503,23503,PASS,fk_child_changed_by_account_id_fkey
+X04 isolated parent key edit fk_fee_change_2,23503,23503,PASS,fk_child_changed_by_account_id_fkey
+X04 isolated parent delete fk_portal_notification_1,23503,23503,PASS,fk_child_appointment_id_change_no_fkey
+X04 isolated parent key edit fk_portal_notification_1,23503,23503,PASS,fk_child_appointment_id_change_no_fkey
+X04 isolated parent delete fk_portal_notification_2,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_portal_notification_2,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_portal_notification_3,23503,23503,PASS,fk_child_recipient_account_id_fkey
+X04 isolated parent key edit fk_portal_notification_3,23503,23503,PASS,fk_child_recipient_account_id_fkey
+X04 isolated parent delete fk_portal_notification_4,23503,23503,PASS,fk_child_requirement_id_fkey
+X04 isolated parent key edit fk_portal_notification_4,23503,23503,PASS,fk_child_requirement_id_fkey
+X04 isolated parent delete fk_portal_notification_5,23503,23503,PASS,fk_child_submission_id_review_no_fkey
+X04 isolated parent key edit fk_portal_notification_5,23503,23503,PASS,fk_child_submission_id_review_no_fkey
+X04 isolated parent delete fk_portal_notification_6,23503,23503,PASS,fk_child_task_id_fkey
+X04 isolated parent key edit fk_portal_notification_6,23503,23503,PASS,fk_child_task_id_fkey
+X04 isolated parent delete fk_portal_notification_7,23503,23503,PASS,fk_child_update_id_revision_no_fkey
+X04 isolated parent key edit fk_portal_notification_7,23503,23503,PASS,fk_child_update_id_revision_no_fkey
+X04 isolated parent delete fk_private_case_note_1,23503,23503,PASS,fk_child_author_account_id_fkey
+X04 isolated parent key edit fk_private_case_note_1,23503,23503,PASS,fk_child_author_account_id_fkey
+X04 isolated parent delete fk_private_case_note_2,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_private_case_note_2,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_progress_update_revision_1,23503,23503,PASS,fk_child_actor_account_id_fkey
+X04 isolated parent key edit fk_progress_update_revision_1,23503,23503,PASS,fk_child_actor_account_id_fkey
+X04 isolated parent delete fk_progress_update_revision_2,23503,23503,PASS,fk_child_published_stage_id_fkey
+X04 isolated parent key edit fk_progress_update_revision_2,23503,23503,PASS,fk_child_published_stage_id_fkey
+X04 isolated parent delete fk_progress_update_revision_3,23503,23503,PASS,fk_child_update_id_fkey
+X04 isolated parent key edit fk_progress_update_revision_3,23503,23503,PASS,fk_child_update_id_fkey
+X04 isolated parent delete fk_published_progress_update_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent key edit fk_published_progress_update_1,23503,23503,PASS,fk_child_case_id_fkey
+X04 isolated parent delete fk_submission_review_1,23503,23503,PASS,fk_child_reviewer_account_id_fkey
+X04 isolated parent key edit fk_submission_review_1,23503,23503,PASS,fk_child_reviewer_account_id_fkey
+X04 isolated parent delete fk_submission_review_2,23503,23503,PASS,fk_child_submission_id_fkey
+X04 isolated parent key edit fk_submission_review_2,23503,23503,PASS,fk_child_submission_id_fkey
+GAP C01 case created without applicant or opening history,REJECT,ACCEPT,FAIL,""
+GAP P02 publication without first revision,REJECT,ACCEPT,FAIL,""
+GAP W03 appointment without first change,REJECT,ACCEPT,FAIL,""
+GAP F02 fee without first history entry,REJECT,ACCEPT,FAIL,""
+GAP N03 two in-flight attempts for one alert,REJECT,ACCEPT,FAIL,""
+GAP C02 retired country still selectable for new work,REJECT,ACCEPT,FAIL,""
+X08 full transaction stage failure and rollback,true,true,PASS,""
+X08 full transaction fee failure and rollback,true,true,PASS,""
+N01 guarded insert derives case across all five source types,ACCEPT,ACCEPT,PASS,""
+N01 guarded write refuses foreign case for each source,ACCEPT,ACCEPT,PASS,""

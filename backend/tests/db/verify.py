@@ -1,0 +1,188 @@
+"""Rebuild and test only inside a new, automatically removed PostgreSQL container."""
+from collections import Counter
+from contextlib import contextmanager
+import csv
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import secrets
+import select
+import subprocess
+import sys
+import time
+
+from startup import check_startup
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+REFERENCE = ROOT / "db/reference/postgresql-review"
+IMAGE = "postgres:16-alpine"
+BASELINE = "0001_baseline.cjs"
+# IDs are positions among the original GAP rows in sql-results.csv.
+DB_RULES = {1: "check_client_account", 9: "check_task_zone", 23: "uq_pending_email_attempt",
+            **{i: "check_notification_case" for i in range(13, 18)}}
+FOLLOWUPS = {"FOLLOWUP P01 history diverges from current stage",
+             "FOLLOWUP W01 client task hidden from recipient"}
+
+
+def require(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+
+def run(*args, data=None, env=None, timeout=60):
+    result = subprocess.run(args, cwd=ROOT, input=data, text=True, capture_output=True,
+                            timeout=timeout, env=env)
+    if result.returncode:
+        raise RuntimeError(f"{args[0]} failed\n{result.stdout[-1800:]}\n{result.stderr[-1800:]}")
+    return result.stdout.strip()
+
+
+def check_results(output):
+    rows = list(csv.DictReader(io.StringIO(output)))
+    with (REFERENCE / "sql-results.csv").open() as file:
+        old = list(csv.DictReader(file))
+    names = Counter(r["test"] for r in rows)
+    missing = Counter(r["test"].replace("all five source types", "all six alert kinds")
+                      for r in old) - names
+    require(not missing, f"Missing original checks: {missing}")
+    gaps = [r["test"] for r in old if r["test"].startswith("GAP ")]
+    require(len(gaps) == 24 and all(names[g] == 1 for g in gaps), "Unexpected gap inventory")
+    expected = {name for i, name in enumerate(gaps, 1) if i not in DB_RULES} | FOLLOWUPS
+    pending = {r["test"] for r in rows if r["status"] == "DEFERRED"}
+    for row in rows:
+        if row["status"] != "PASS":
+            print(row["status"], row["test"], row["actual"], row["detail"])
+    print("SQL", len(rows), dict(Counter(r["status"] for r in rows)))
+    require(all(r["status"] in ("PASS", "DEFERRED") for r in rows), "SQL failure")
+    require(pending == expected, f"Review changed deferrals: {pending ^ expected}")
+    for i, constraint in DB_RULES.items():
+        row = next(r for r in rows if r["test"] == gaps[i-1])
+        require(row["detail"] == constraint, f"Wrong rejection for {row}")
+
+
+def verify(container, password):
+    psql = ("docker", "exec", "-i", container, "psql", "-XqAt", "-v",
+            "ON_ERROR_STOP=1", "-U", "postgres")
+
+    def sql(statement, database="portal_test"):
+        return run(*psql, "-d", database, data=statement)
+
+    @contextmanager
+    def hold_country_lock():
+        # Block the real repository query without adding a delay to application SQL.
+        with subprocess.Popen([*psql, "-d", "portal_test"], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as holder:
+            try:
+                holder.stdin.write(
+                    "SET idle_in_transaction_session_timeout='12s'; "
+                    "SET lock_timeout='5s'; BEGIN; "
+                    "LOCK TABLE portal.destination_country IN ACCESS EXCLUSIVE MODE;\n"
+                    "\\echo COUNTRY_LOCK_HELD\n"
+                )
+                holder.stdin.flush()
+                require(select.select([holder.stdout], [], [], 6)[0] and
+                        holder.stdout.readline().strip() == "COUNTRY_LOCK_HELD",
+                        "Could not acquire country table lock in the disposable database")
+                yield
+            finally:
+                try:
+                    _, error = holder.communicate("ROLLBACK;\n", timeout=6)
+                    require(holder.returncode == 0, "Could not release country table lock: " + error)
+                except subprocess.TimeoutExpired:
+                    holder.kill()
+                    holder.communicate()
+                    raise
+
+    @contextmanager
+    def database_outage():
+        run("docker", "pause", container)
+        try:
+            yield
+        finally:
+            run("docker", "unpause", container)
+
+    for _ in range(100):
+        if run("docker", "exec", container, "cat", "/proc/1/comm") == "postgres":
+            ready = subprocess.run(["docker", "exec", container, "pg_isready", "-q", "-U", "postgres"])
+            if ready.returncode == 0:
+                break
+        time.sleep(0.2)
+    else:
+        raise RuntimeError("PostgreSQL startup timeout")
+
+    port = run("docker", "port", container, "5432/tcp").removeprefix("127.0.0.1:")
+    require(port.isdigit(), "Expected one loopback port")
+    print("PostgreSQL", sql("SHOW server_version;", "postgres"))
+    runtime_password = secrets.token_hex(24)
+    sql(f"""CREATE ROLE portal_runtime NOLOGIN;
+            CREATE ROLE portal_owner LOGIN PASSWORD '{password}';
+            CREATE ROLE portal_test_runtime LOGIN PASSWORD '{runtime_password}' IN ROLE portal_runtime;
+            CREATE DATABASE portal_test OWNER portal_owner TEMPLATE template0;
+            CREATE DATABASE portal_dev OWNER portal_owner TEMPLATE template0;""", "postgres")
+    dumps = []
+    for database in ("portal_test", "portal_dev"):
+        url = f"postgresql://portal_owner:{password}@127.0.0.1:{port}/{database}"
+        env = {"PATH": os.environ["PATH"], "MIGRATION_DATABASE_URL": url}
+        for expected in ([BASELINE], []):
+            result = run("npm", "run", "--silent", "db:migrate", env=env)
+            print(database, result)
+            require(json.loads(result)["applied"] == expected, "Unexpected migration batch")
+            require(sql("SELECT name FROM public.knex_migrations", database) == BASELINE,
+                    "Unexpected migration history")
+        dump = run("docker", "exec", container, "pg_dump", "-U", "postgres",
+                   "--schema-only", "--schema=portal", database)
+        # pg_dump randomises the psql restriction key on each invocation.
+        dumps.append("\n".join(line for line in dump.splitlines()
+                               if not line.startswith(("\\restrict ", "\\unrestrict "))))
+    require(dumps[0] and dumps[0] == dumps[1], "Schema dumps differ")
+    print("Matching schema SHA-256", hashlib.sha256(dumps[0].encode()).hexdigest())
+    runtime_url = f"postgresql://portal_test_runtime:{runtime_password}@127.0.0.1:{port}/portal_test"
+    check_startup(runtime_url, sql, database_outage, hold_country_lock)
+    counts = sql("""SELECT count(distinct table_name),count(*),count(*) FILTER(WHERE is_nullable='NO')
+                    FROM information_schema.columns WHERE table_schema='portal';
+                    SELECT contype,count(*),bool_and(convalidated) FROM pg_constraint
+                    WHERE connamespace='portal'::regnamespace GROUP BY contype ORDER BY contype;
+                    SELECT count(*) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+                    WHERE c.relnamespace='portal'::regnamespace AND i.indisvalid
+                    AND NOT EXISTS (SELECT FROM pg_constraint WHERE conindid=c.oid);""")
+    require(counts.splitlines() == ["27|197|127", "c|117|t", "f|59|t", "p|27|t", "u|15|t", "5"], counts)
+    # Compare the full underlying tables and FK definitions with the archived design.
+    original = (REFERENCE / "candidate.sql").read_text()
+    baseline = (ROOT / "db/migrations/0001_baseline.sql").read_text()
+    original_ddl = original[original.index("CREATE TABLE account"):original.index("COMMIT;")]
+    require(baseline[baseline.index("CREATE TABLE account"):].startswith(original_ddl),
+            "Review the baseline table definitions against the physical ERD")
+    require(sql("""SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+                   WHERE c.relnamespace='portal'::regnamespace AND NOT t.tgisinternal
+                   AND t.tgenabled='O'""") == "10", "Missing baseline trigger")
+    for file in ("fixtures", "checks", "workflow-checks", "catalog-checks", "plans", "regressions"):
+        sql((HERE / f"{file}.sql").read_text())
+    races = run(sys.executable, "-I", str(HERE / "concurrency.py"), "--container", container,
+                "--database", "portal_test", timeout=120)
+    print(races)
+    race_rows = list(csv.DictReader(io.StringIO(races), delimiter="\t"))
+    require(len(race_rows) == 15 and all(r["status"] == "PASS" for r in race_rows), "Race failure")
+    sql((HERE / "transaction-checks.sql").read_text())
+    check_results(sql("COPY (SELECT * FROM lab.results ORDER BY seq) TO STDOUT WITH CSV HEADER"))
+
+
+def main():
+    password = secrets.token_hex(24)
+    container = run("docker", "run", "--rm", "--pull=never", "-d",
+                    "--tmpfs", "/var/lib/postgresql/data:rw,nosuid",
+                    "-p", "127.0.0.1::5432", "-e", "POSTGRES_PASSWORD", IMAGE,
+                    env={**os.environ, "POSTGRES_PASSWORD": secrets.token_hex(24)})
+    try:
+        verify(container, password)
+    finally:
+        run("docker", "stop", "-t", "5", container)
+        require(not run("docker", "ps", "-aq", "--filter", f"id={container}"),
+                "Temporary container still exists")
+        print("Removed temporary container", container[:12])
+
+
+if __name__ == "__main__":
+    main()
