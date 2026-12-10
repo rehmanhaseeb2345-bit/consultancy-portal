@@ -9,13 +9,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 args = argparse.ArgumentParser()
-args.add_argument("--container", help="optional local PostgreSQL Docker container")
-args.add_argument("--database", default="postgres")
-args.add_argument("--user", default="postgres")
+args.add_argument("--container", required=True, help="full disposable container ID from db:verify")
 opt = args.parse_args()
-client = (["docker", "exec", "-i", opt.container] if opt.container else []) + [
+if not re.fullmatch(r"[0-9a-f]{64}", opt.container):
+    args.error("expected the full disposable container ID from db:verify")
+client = ["docker", "exec", "-i", opt.container,
     "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose",
-    "-U", opt.user, "-d", opt.database]
+    "-h", "/var/run/postgresql", "-U", "postgres", "-d", "portal_test"]
 setup = "SET search_path=portal,lab,pg_catalog; SET TIME ZONE 'UTC'; SET statement_timeout='15s';\n"
 
 
@@ -30,6 +30,10 @@ def query(statement):
         raise RuntimeError(result.stderr)
     return result.stdout.strip()
 
+
+identity = query("SELECT current_database(), current_setting('portal.verifier_container', true)")
+if identity != "portal_test|" + opt.container:
+    sys.exit("Expected the portal_test database marked by this disposable verifier container")
 
 output = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
 output.writerow(["test", "expected_wait", "observed_wait", "expected_B", "actual_B",

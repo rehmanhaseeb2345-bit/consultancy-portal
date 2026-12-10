@@ -25,15 +25,20 @@ async function migrate() {
   });
   try {
     const { rows } = await db.raw(`
-      SELECT current_database() AS db_name, current_user AS owner_name,
+      SELECT d.datname AS db_name,
+             (r.rolname = session_user AND r.rolname = current_user
+              AND r.rolname = (d.datname || '_owner')
+              AND NOT r.rolsuper) AS designated_owner,
              EXISTS (
                SELECT FROM pg_roles WHERE rolname = 'portal_runtime'
                AND NOT (rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls)
                AND NOT EXISTS (SELECT FROM pg_auth_members WHERE member = pg_roles.oid)
              ) AS runtime_ready
+      FROM pg_database d JOIN pg_roles r ON r.oid = d.datdba
+      WHERE d.datname = current_database()
     `);
     const target = rows[0];
-    if (target.db_name !== url.pathname.slice(1) || target.owner_name === 'portal_runtime') {
+    if (target.db_name !== url.pathname.slice(1) || !target.designated_owner) {
       throw new Error('Unexpected migration database or owner');
     }
     if (!target.runtime_ready) {

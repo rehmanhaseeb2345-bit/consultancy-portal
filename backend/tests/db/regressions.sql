@@ -4,9 +4,12 @@ SET search_path = portal, lab, pg_catalog;
 BEGIN;
 SELECT probe('helper rejection', 'REJECT', $$INSERT INTO destination_country(country_name) VALUES('')$$);
 SELECT probe('helper zero rows', 'REJECT', $$UPDATE client SET account_id=NULL WHERE false$$);
+SELECT probe('helper missing positive fixture', 'ACCEPT', $$UPDATE client SET account_id=NULL WHERE false$$);
 SELECT probe('helper missing relation', 'REJECT', $$SELECT * FROM lab.absent_table$$);
 SELECT ensure((SELECT status='PASS' AND actual='23514' FROM results WHERE test='helper rejection'));
 SELECT ensure((SELECT status='FAIL' FROM results WHERE test='helper zero rows'));
+SELECT ensure((SELECT status='FAIL' AND actual='P0001' AND detail='Missing test fixture'
+               FROM results WHERE test='helper missing positive fixture'));
 SELECT ensure((SELECT status='FAIL' AND actual='42P01' FROM results WHERE test='helper missing relation'));
 ROLLBACK;
 
@@ -47,36 +50,36 @@ UPDATE case_task SET responsible_party='client',responsible_staff_account_id=NUL
 WHERE task_id=id(71)
 $$);
 BEGIN;
-SET LOCAL ROLE portal_runtime;
+SET LOCAL ROLE portal_test_runtime;
 SELECT (SELECT count(*)=1 FROM portal.destination_country WHERE retired_at IS NULL)
  AND (SELECT array_agg(name::text)=ARRAY['0001_baseline.cjs'] FROM public.knex_migrations) AS runtime_ok \gset
 ROLLBACK;
 SELECT verify('runtime country lookup and version', :'runtime_ok'::boolean);
 SELECT probe('runtime cannot read clients','42501',$$
-SET LOCAL ROLE portal_runtime; SELECT * FROM portal.client
+SET LOCAL ROLE portal_test_runtime; SELECT * FROM portal.client
 $$);
 SELECT probe('runtime cannot edit countries','42501',$$
-SET LOCAL ROLE portal_runtime; UPDATE portal.destination_country SET retired_at=now()
+SET LOCAL ROLE portal_test_runtime; UPDATE portal.destination_country SET retired_at=now()
 $$);
 SELECT probe('runtime cannot rewrite audit','42501',$$
-SET LOCAL ROLE portal_runtime; UPDATE portal.audit_event SET action='changed'
+SET LOCAL ROLE portal_test_runtime; UPDATE portal.audit_event SET action='changed'
 $$);
 SELECT probe('runtime cannot delete audit','42501',$$
-SET LOCAL ROLE portal_runtime; DELETE FROM portal.audit_event
+SET LOCAL ROLE portal_test_runtime; DELETE FROM portal.audit_event
 $$);
 SELECT probe('runtime cannot truncate audit','42501',$$
-SET LOCAL ROLE portal_runtime; TRUNCATE portal.audit_event
+SET LOCAL ROLE portal_test_runtime; TRUNCATE portal.audit_event
 $$);
 SELECT probe('runtime cannot change migration records','42501',$$
-SET LOCAL ROLE portal_runtime; DELETE FROM public.knex_migrations
+SET LOCAL ROLE portal_test_runtime; DELETE FROM public.knex_migrations
 $$);
 SELECT verify('runtime has read-only country access across portal', (
- SELECT bool_and(has_table_privilege('portal_runtime',c.oid,'SELECT') = (relname='destination_country')
-     AND NOT has_table_privilege('portal_runtime',c.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
+ SELECT bool_and(has_table_privilege('portal_test_runtime',c.oid,'SELECT') = (relname='destination_country')
+     AND NOT has_table_privilege('portal_test_runtime',c.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
  FROM pg_class c WHERE relnamespace='portal'::regnamespace AND relkind='r'
 ));
 SELECT verify('runtime cannot create portal objects',
- NOT has_schema_privilege('portal_runtime','portal','CREATE'));
+ NOT has_schema_privilege('portal_test_runtime','portal','CREATE'));
 
 -- Each move is otherwise legal, including the review-only indirect link.
 SELECT probe('protect requirement with review alert only','23514',$$

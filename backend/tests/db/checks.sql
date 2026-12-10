@@ -10,7 +10,9 @@ DECLARE affected bigint; observed text; info text; obj text;
 BEGIN
     BEGIN
         EXECUTE statement;
-        IF wanted='REJECT' AND statement ~* '^\s*(INSERT|UPDATE|DELETE)' THEN
+        -- Positive probes finish with an affected row or an explicit SELECT ensure(...).
+        -- Guarded writes that intentionally affect zero rows assert their postcondition.
+        IF wanted='ACCEPT' OR (wanted='REJECT' AND statement ~* '^\s*(INSERT|UPDATE|DELETE)') THEN
             GET DIAGNOSTICS affected = ROW_COUNT;
             IF affected = 0 THEN RAISE EXCEPTION 'Missing test fixture'; END IF;
         END IF;
@@ -142,7 +144,10 @@ SELECT ensure((SELECT count(*)=2 FROM client WHERE contact_phone='03000000000') 
 $test$);
 
 SELECT lab.probe('I01 later account link', 'ACCEPT', $test$
-UPDATE client SET account_id=id(4) WHERE client_id=id(12)
+WITH linked AS (
+  UPDATE client SET account_id=id(4) WHERE client_id=id(12) RETURNING client_id,account_id
+)
+SELECT ensure((SELECT (client_id,account_id)=(id(12),id(4)) FROM linked))
 $test$);
 
 SELECT lab.probe('GAP I01 staff as client account', '23514', $test$
