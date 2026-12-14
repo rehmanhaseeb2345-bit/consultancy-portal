@@ -116,7 +116,7 @@
         </mxGeometry>
       </mxCell>
       <mxCell parent="1" vertex="1" style="shape=table;startSize=42;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;columnLines=0;html=0;fontColor=#FFFFFF;fontSize=17;fontStyle=1;fillColor=#295982;strokeColor=#295982;" id="m-invite" value="01   ·   Account invitation">
-        <mxGeometry x="84" y="532" width="392" height="238" as="geometry" />
+        <mxGeometry x="84" y="532" width="392" height="266" as="geometry" />
       </mxCell>
       <mxCell parent="m-invite" vertex="1" style="shape=tableRow;horizontal=0;startSize=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;strokeColor=#B6C8CF;fillColor=#FFFFFF;" id="m-invite-invitation_id" value="">
         <mxGeometry x="0" y="42" width="392" height="28" as="geometry" />
@@ -240,6 +240,24 @@
         </mxGeometry>
       </mxCell>
       <mxCell parent="m-invite-revoked_at" vertex="1" style="shape=partialRectangle;html=0;connectable=0;overflow=hidden;fillColor=none;strokeColor=#CDDADE;top=0;left=0;bottom=1;right=0;align=right;verticalAlign=middle;spacingLeft=5;spacingRight=5;fontSize=12;fontColor=#486272;fontStyle=0;" id="m-invite-revoked_at-c2" value="Optional">
+        <mxGeometry x="286" y="0" width="106" height="28" as="geometry">
+          <mxRectangle width="106" height="28" as="alternateBounds" />
+        </mxGeometry>
+      </mxCell>
+      <mxCell parent="m-invite" vertex="1" style="shape=tableRow;horizontal=0;startSize=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;strokeColor=#B6C8CF;fillColor=#FFFFFF;" id="m-invite-proof_digest" value="">
+        <mxGeometry x="0" y="238" width="392" height="28" as="geometry" />
+      </mxCell>
+      <mxCell parent="m-invite-proof_digest" vertex="1" style="shape=partialRectangle;html=0;connectable=0;overflow=hidden;fillColor=none;strokeColor=#CDDADE;top=0;left=0;bottom=1;right=0;align=center;verticalAlign=middle;spacingLeft=5;spacingRight=5;fontSize=12;fontColor=#486272;fontStyle=1;" id="m-invite-proof_digest-c0" value="UQ">
+        <mxGeometry x="0" y="0" width="54" height="28" as="geometry">
+          <mxRectangle width="54" height="28" as="alternateBounds" />
+        </mxGeometry>
+      </mxCell>
+      <mxCell parent="m-invite-proof_digest" vertex="1" style="shape=partialRectangle;html=0;connectable=0;overflow=hidden;fillColor=none;strokeColor=#CDDADE;top=0;left=0;bottom=1;right=0;align=left;verticalAlign=middle;spacingLeft=5;spacingRight=5;fontSize=14;fontColor=#213C4B;fontStyle=0;" id="m-invite-proof_digest-c1" value="proof_digest">
+        <mxGeometry x="54" y="0" width="232" height="28" as="geometry">
+          <mxRectangle width="232" height="28" as="alternateBounds" />
+        </mxGeometry>
+      </mxCell>
+      <mxCell parent="m-invite-proof_digest" vertex="1" style="shape=partialRectangle;html=0;connectable=0;overflow=hidden;fillColor=none;strokeColor=#CDDADE;top=0;left=0;bottom=1;right=0;align=right;verticalAlign=middle;spacingLeft=5;spacingRight=5;fontSize=12;fontColor=#486272;fontStyle=0;" id="m-invite-proof_digest-c2" value="Legacy NULL">
         <mxGeometry x="286" y="0" width="106" height="28" as="geometry">
           <mxRectangle width="106" height="28" as="alternateBounds" />
         </mxGeometry>
@@ -3933,7 +3951,9 @@
       <mxCell id="m-link-12" parent="1" edge="1" source="m-s02-case-case_id" target="m-s02-applicant-case_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#246A83;strokeWidth=1.7;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=1;exitY=0.250000000;exitPerimeter=0;entryX=0;entryY=0.500000000;entryPerimeter=0;">
         <mxGeometry relative="1" as="geometry">
           <Array as="points">
-            <mxPoint x="2135" y="1001" /><mxPoint x="2135" y="756" /></Array>
+            <mxPoint x="2135" y="1001" />
+            <mxPoint x="2135" y="756" />
+          </Array>
         </mxGeometry>
       </mxCell>
       <mxCell id="m-link-13" parent="1" edge="1" source="m-ref-13" target="m-s02-assignment-case_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#246A83;strokeWidth=1.7;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=0;exitY=0.500000000;exitPerimeter=0;entryX=1;entryY=0.500000000;entryPerimeter=0;">
@@ -3990,7 +4010,9 @@
       <mxCell id="m-link-21" parent="1" edge="1" source="m-s02-applicant-case_id-and-applicant_id" target="m-s03-req-case_id-and-applicant_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#246A83;strokeWidth=1.7;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=1;exitY=0.250000000;exitPerimeter=0;entryX=0;entryY=0.500000000;entryPerimeter=0;">
         <mxGeometry relative="1" as="geometry">
           <Array as="points">
-            <mxPoint x="2849" y="777" /><mxPoint x="2849" y="840" /></Array>
+            <mxPoint x="2849" y="777" />
+            <mxPoint x="2849" y="840" />
+          </Array>
         </mxGeometry>
       </mxCell>
       <mxCell id="m-link-22" parent="1" edge="1" source="m-ref-22" target="m-s03-req-created_by_account_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#295982;strokeWidth=1.7;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=0;exitY=0.500000000;exitPerimeter=0;entryX=1;entryY=0.500000000;entryPerimeter=0;">
@@ -4074,7 +4096,9 @@
       <mxCell id="m-link-38" parent="1" edge="1" source="m-s03-req-case_id-and-requirement_id" target="m-s05-task-case_id-and-requirement_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#246A61;strokeWidth=1.7;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=0;exitY=0.500000000;exitPerimeter=0;entryX=0;entryY=0.500000000;entryPerimeter=0;">
         <mxGeometry relative="1" as="geometry">
           <Array as="points">
-            <mxPoint x="2856" y="812" /><mxPoint x="2856" y="1386" /></Array>
+            <mxPoint x="2856" y="812" />
+            <mxPoint x="2856" y="1386" />
+          </Array>
         </mxGeometry>
       </mxCell>
       <mxCell id="m-link-39" parent="1" edge="1" source="m-ref-39" target="m-s05-task-responsible_staff_account_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#295982;strokeWidth=1.7;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=0;exitY=0.214285714;exitPerimeter=0;entryX=1;entryY=0.500000000;entryPerimeter=0;">
@@ -4089,13 +4113,17 @@
       <mxCell id="m-link-42" parent="1" edge="1" source="m-s02-applicant-case_id-and-applicant_id" target="m-s05-appt-case_id-and-applicant_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#246A83;strokeWidth=1.7;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=0;exitY=0.250000000;exitPerimeter=0;entryX=0;entryY=0.500000000;entryPerimeter=0;">
         <mxGeometry relative="1" as="geometry">
           <Array as="points">
-            <mxPoint x="2142" y="777" /><mxPoint x="2142" y="1260" /></Array>
+            <mxPoint x="2142" y="777" />
+            <mxPoint x="2142" y="1260" />
+          </Array>
         </mxGeometry>
       </mxCell>
       <mxCell id="m-link-43" parent="1" edge="1" source="m-s05-appt-appointment_id" target="m-s05-change-appointment_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#885622;strokeWidth=1.7;startArrow=ERmandOne;endArrow=ERoneToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=0;exitY=0.500000000;exitPerimeter=0;entryX=0;entryY=0.500000000;entryPerimeter=0;">
         <mxGeometry relative="1" as="geometry">
           <Array as="points">
-            <mxPoint x="2135" y="1204" /><mxPoint x="2135" y="1540" /></Array>
+            <mxPoint x="2135" y="1204" />
+            <mxPoint x="2135" y="1540" />
+          </Array>
         </mxGeometry>
       </mxCell>
       <mxCell id="m-link-44" parent="1" edge="1" source="m-ref-44" target="m-s05-change-changed_by_account_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#295982;strokeWidth=1.7;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=0;exitY=0.500000000;exitPerimeter=0;entryX=1;entryY=0.500000000;entryPerimeter=0;">
@@ -4170,7 +4198,11 @@
       <mxCell id="m-link-57" parent="1" edge="1" source="m-s05-change-appointment_id" target="m-s07-alert-appointment_id-and-change_no" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#885622;strokeWidth=1.7;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=1;exitY=1.000000000;exitPerimeter=0;entryX=0;entryY=0.500000000;entryPerimeter=0;">
         <mxGeometry relative="1" as="geometry">
           <Array as="points">
-            <mxPoint x="2870" y="1554" /><mxPoint x="2870" y="1820" /><mxPoint x="3549" y="1820" /><mxPoint x="3549" y="1638" /></Array>
+            <mxPoint x="2870" y="1554" />
+            <mxPoint x="2870" y="1820" />
+            <mxPoint x="3549" y="1820" />
+            <mxPoint x="3549" y="1638" />
+          </Array>
         </mxGeometry>
       </mxCell>
       <mxCell id="m-link-58" parent="1" edge="1" source="m-s07-alert-notification_id" target="m-s07-mail-notification_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#7A4766;strokeWidth=1.7;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=1;exitY=0.500000000;exitPerimeter=0;entryX=0;entryY=0.500000000;entryPerimeter=0;">
@@ -4179,13 +4211,19 @@
       <mxCell id="m-link-59" parent="1" edge="1" source="m-s02-applicant-case_id-and-applicant_id" target="m-s05-task-case_id-and-applicant_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#246A83;strokeWidth=1.7;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=8;endSize=8;exitX=1;exitY=0.750000000;exitPerimeter=0;entryX=0;entryY=0.500000000;entryPerimeter=0;">
         <mxGeometry relative="1" as="geometry">
           <Array as="points">
-            <mxPoint x="2604" y="791" /><mxPoint x="2604" y="1110" /><mxPoint x="2849" y="1110" /><mxPoint x="2849" y="1414" /></Array>
+            <mxPoint x="2604" y="791" />
+            <mxPoint x="2604" y="1110" />
+            <mxPoint x="2849" y="1110" />
+            <mxPoint x="2849" y="1414" />
+          </Array>
         </mxGeometry>
       </mxCell>
       <mxCell id="m-link-60" parent="1" edge="1" source="m-s02-case-case_id-and-main_client_id" target="m-s02-applicant-case_id-and-main_client_id" style="noEdgeStyle=1;rounded=0;html=0;jumpStyle=arc;jumpSize=8;strokeColor=#246A83;strokeWidth=1.7;startArrow=ERzeroToOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=8;endSize=8;exitX=1;exitY=0.500000000;exitPerimeter=0;entryX=0;entryY=0.500000000;entryPerimeter=0;">
         <mxGeometry relative="1" as="geometry">
           <Array as="points">
-            <mxPoint x="2156" y="1092" /><mxPoint x="2156" y="840" /></Array>
+            <mxPoint x="2156" y="1092" />
+            <mxPoint x="2156" y="840" />
+          </Array>
         </mxGeometry>
       </mxCell>
       <mxCell parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=21;fontColor=#19374B;fontStyle=1;connectable=0;" id="m-rule-h0" value="Case and family access">
@@ -4218,11 +4256,14 @@
       <mxCell parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=17;fontColor=#29465A;fontStyle=0;connectable=0;" id="m-extra" value="Unique within each parent: submission version per requirement, publication number per case, alert event key per recipient, the same-case keys case_id + applicant_id and case_id + requirement_id, and one applicant per case linked by case_id + main_client_id.">
         <mxGeometry x="84" y="2605" width="2660" height="30" as="geometry" />
       </mxCell>
+      <mxCell id="migration-0002-operation" parent="1" value="&lt;b&gt;Identity operation&lt;/b&gt;&lt;br&gt;Links the initiating account to the eventual account and invitation.&lt;br&gt;Keeps a request fingerprint, provider reference and progress so retries can resume safely.&lt;br&gt;An invitation uses a unique proof digest. Revocation or redemption closes the invitation." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=9;fontFamily=Helvetica;fontSize=12;fontColor=#29465A;fillColor=#F7F9FC;strokeColor=#97B3D0;" vertex="1">
+        <mxGeometry x="84" y="813" width="392" height="150" as="geometry" />
+      </mxCell>
     </root>
   </mxGraphModel>
-</diagram>
-<diagram id="page-01" name="01 — Identity &amp; Access">
-    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1260" pageHeight="890" background="#FFFFFF" math="0" shadow="0">
+  </diagram>
+  <diagram id="page-01" name="01 — Identity &amp; Access">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1260" pageHeight="1037" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -4584,7 +4625,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="invite" value="Account invitation" parent="1" vertex="1" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;columnLines=0;html=1;fillColor=#4472C4;strokeColor=#2F528F;fontColor=#ffffff;fontSize=16;fontStyle=1;verticalAlign=middle;">
-          <mxGeometry x="24" y="383" width="298" height="216" as="geometry" />
+          <mxGeometry x="24" y="383" width="298" height="242" as="geometry" />
         </mxCell>
         <mxCell id="invite__invitation_id" value="" parent="invite" vertex="1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;strokeColor=#B4C7E7;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=#FFFFFF;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;">
           <mxGeometry x="0" y="34" width="298" height="26" as="geometry" />
@@ -4712,6 +4753,24 @@
             <mxRectangle width="79" height="26" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="invite__proof_digest" value="" parent="invite" vertex="1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;strokeColor=#B4C7E7;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=#FFFFFF;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;">
+          <mxGeometry x="0" y="216" width="298" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="invite__proof_digest__key" value="UQ" parent="invite__proof_digest" vertex="1" style="shape=partialRectangle;overflow=hidden;connectable=0;fillColor=none;strokeColor=#B4C7E7;top=0;left=0;bottom=1;right=1;pointerEvents=1;html=1;align=center;fontSize=11;fontStyle=1;fontColor=#2E5C99;spacingLeft=0;verticalAlign=middle;">
+          <mxGeometry x="0" y="0" width="42" height="26" as="geometry">
+            <mxRectangle width="42" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="invite__proof_digest__field" value="proof_digest" parent="invite__proof_digest" vertex="1" style="shape=partialRectangle;overflow=hidden;connectable=0;fillColor=none;strokeColor=#B4C7E7;top=0;left=0;bottom=1;right=1;pointerEvents=1;html=1;align=left;spacingLeft=6;fontSize=13;fontColor=#192F46;verticalAlign=middle;">
+          <mxGeometry x="42" y="0" width="177" height="26" as="geometry">
+            <mxRectangle width="177" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="invite__proof_digest__note" value="Legacy NULL" parent="invite__proof_digest" vertex="1" style="shape=partialRectangle;overflow=hidden;connectable=0;fillColor=none;strokeColor=#B4C7E7;top=0;left=0;bottom=1;right=0;pointerEvents=1;html=1;align=left;spacingLeft=6;fontSize=12;fontColor=#52657B;verticalAlign=middle;">
+          <mxGeometry x="219" y="0" width="79" height="26" as="geometry">
+            <mxRectangle width="79" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="case" value="Consultancy case  ·  section 02" parent="1" vertex="1" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;columnLines=0;html=1;fillColor=#8D693A;strokeColor=#705228;fontColor=#ffffff;fontSize=16;fontStyle=1;verticalAlign=middle;">
           <mxGeometry x="875" y="476" width="316" height="86" as="geometry" />
         </mxCell>
@@ -4808,8 +4867,8 @@
         <mxCell id="client-rule" value="A client can have a case before they have a login." parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=13;fontColor=#384963;fontStyle=0;">
           <mxGeometry x="875" y="377" width="335" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="invite-rule" value="Each resend creates a new invitation." parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=13;fontColor=#384963;fontStyle=0;">
-          <mxGeometry x="24" y="604" width="315" height="20" as="geometry" />
+        <mxCell id="invite-rule" value="Resend creates a new invitation and closes its predecessor." parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=13;fontColor=#384963;fontStyle=0;">
+          <mxGeometry x="340" y="576" width="400" height="20" as="geometry" />
         </mxCell>
         <mxCell id="key-title" value="Reading the tables" parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=17;fontColor=#203D67;fontStyle=1;">
           <mxGeometry x="24" y="757" width="260" height="26" as="geometry" />
@@ -4832,7 +4891,7 @@
         <mxCell id="role-Employee" value="Employee" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=14;fontColor=#203D67;fontStyle=1;">
           <mxGeometry x="24" y="690" width="86" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="permission-Employee" value="Registers clients, sees limited case summaries and manages assigned cases." vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=14;fontColor=#304760;fontStyle=0;">
+        <mxCell id="permission-Employee" value="Registers clients and manages invitations for clients they registered." vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=14;fontColor=#304760;fontStyle=0;">
           <mxGeometry x="114" y="690" width="548" height="22" as="geometry" />
         </mxCell>
         <mxCell id="role-Client" value="Client" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=14;fontColor=#203D67;fontStyle=1;">
@@ -4852,6 +4911,9 @@
         </mxCell>
         <mxCell id="activation-3" value="Disabling access revokes sessions. Password reset cannot re-enable it." vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=14;fontColor=#304760;fontStyle=0;">
           <mxGeometry x="686" y="714" width="554" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="migration-0002-operation" parent="1" value="&lt;b&gt;Identity operation&lt;/b&gt;&lt;br&gt;Links the initiating account to the eventual account and invitation.&lt;br&gt;Keeps a request fingerprint, provider reference and progress so retries can resume safely.&lt;br&gt;An invitation uses a unique proof digest. Revocation or redemption closes the invitation." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=9;fontFamily=Helvetica;fontSize=12;fontColor=#29465A;fillColor=#F7F9FC;strokeColor=#97B3D0;" vertex="1">
+          <mxGeometry x="24" y="865" width="680" height="132" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
@@ -5689,7 +5751,9 @@
         <mxCell id="s02-main-client-applicant" parent="1" edge="1" source="s02-case.case_id-and-main_client_id" target="s02-applicant.case_id-and-main_client_id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#55759D;startFill=0;endFill=0;startSize=10;endSize=10;startArrow=ERzeroToOne;endArrow=ERzeroToOne;exitX=1;entryX=0;exitY=0.5;entryY=0.5;jettySize=12;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="888" y="237" /><mxPoint x="888" y="263" /></Array>
+              <mxPoint x="888" y="237" />
+              <mxPoint x="888" y="263" />
+            </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="s02-case-assignment" parent="1" edge="1" source="s02-case.case_id" target="s02-assignment.case_id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#55759D;startFill=0;endFill=0;startSize=10;endSize=10;startArrow=ERmandOne;endArrow=ERzeroToMany;exitX=1;entryX=0;exitY=0.78;entryY=0.5;jettySize=12;">
@@ -6660,7 +6724,9 @@
         <mxCell id="s03-applicant-scope" parent="1" edge="1" source="s03-applicant.case_id-and-applicant_id" target="s03-req.case_id-and-applicant_id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#55759D;startFill=0;endFill=0;startSize=10;endSize=10;startArrow=ERzeroToOne;endArrow=ERzeroToMany;exitX=1;entryX=0;exitY=0.5;entryY=0.5;jettySize=12;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="382" y="676" /><mxPoint x="382" y="361" /></Array>
+              <mxPoint x="382" y="676" />
+              <mxPoint x="382" y="361" />
+            </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="s03-applicant-case" parent="1" edge="1" source="s03-case.case_id" target="s03-applicant.case_id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#55759D;startFill=0;endFill=0;startSize=10;endSize=10;startArrow=ERmandOne;endArrow=ERoneToMany;exitX=0;entryX=0;exitY=0.5;entryY=0.5;jettySize=12;">
@@ -8245,7 +8311,9 @@
         <mxCell id="s05-task-applicant" source="s05-person.case_id-and-applicant_id" target="s05-task.case_id-and-applicant_id" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#55759D;startFill=0;endFill=0;startSize=10;endSize=10;jettySize=12;startArrow=ERzeroToOne;endArrow=ERzeroToMany;exitX=0;entryX=1;exitY=0.5;entryY=0.5;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="790" y="540" /><mxPoint x="790" y="301" /></Array>
+              <mxPoint x="790" y="540" />
+              <mxPoint x="790" y="301" />
+            </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="s05-history" source="s05-appt.appointment_id" target="s05-change.appointment_id" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#55759D;startFill=0;endFill=0;startSize=10;endSize=10;jettySize=12;startArrow=ERmandOne;endArrow=ERoneToMany;exitX=1;entryX=0;exitY=0.5;entryY=0.5;">
@@ -9635,4 +9703,4 @@
       </root>
     </mxGraphModel>
   </diagram>
-  </mxfile>
+</mxfile>

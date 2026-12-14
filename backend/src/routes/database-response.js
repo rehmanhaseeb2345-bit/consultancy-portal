@@ -20,9 +20,9 @@ function databaseUnavailable(res) {
 }
 
 function withDatabaseResponse(handler) {
-  return async (req, res) => {
+  return async (req, res, next) => {
     try {
-      await handler(req, res);
+      await handler(req, res, next);
     } catch (error) {
       const code = error?.code;
       if (unavailableCodes.has(code) ||

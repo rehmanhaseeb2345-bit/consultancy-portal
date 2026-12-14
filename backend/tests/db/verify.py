@@ -2,11 +2,13 @@
 from collections import Counter
 from contextlib import contextmanager
 import csv
+from difflib import unified_diff
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import select
 import subprocess
@@ -20,6 +22,7 @@ ROOT = HERE.parents[1]
 REFERENCE = ROOT / "db/reference/postgresql-review"
 IMAGE = "postgres:16-alpine"
 BASELINE = "0001_baseline.cjs"
+IDENTITY = "0002_identity.cjs"
 # IDs are positions among the original GAP rows in sql-results.csv.
 DB_RULES = {1: "check_client_account", 9: "check_task_zone", 23: "uq_pending_email_attempt",
             **{i: "check_notification_case" for i in range(13, 18)}}
@@ -168,30 +171,23 @@ def verify(container, admin_password):
             "Rejected migration created a ledger or application schema")
     print("Six ineligible migration sessions rejected before DDL")
 
-    dumps = []
-    for database in ("portal_test", "portal_dev"):
+    def owner_env(database):
         target = database.removeprefix("portal_").upper()
-        env = migration_env(database, database + "_owner", passwords[target + "_OWNER_PASSWORD"])
-        for expected in ([BASELINE], []):
-            result = run(*migrate, env=env)
-            print(database, result)
-            require(json.loads(result)["applied"] == expected, "Unexpected migration batch")
-            require(sql("SELECT name FROM public.knex_migrations", database) == BASELINE,
-                    "Unexpected migration history")
-        require(sql("""SELECT bool_and(pg_get_userbyid(relowner) = current_database() || '_owner')
-                       FROM pg_class WHERE relnamespace='portal'::regnamespace
-                       OR oid IN ('public.knex_migrations'::regclass,
-                                  'public.knex_migrations_lock'::regclass)""", database) == "t",
-                "Unexpected owner of migrated objects")
-        dump = run("docker", "exec", container, "pg_dump", "-U", "postgres",
-                   "--schema-only", "--no-owner", "--schema=portal", database)
-        # pg_dump randomises the psql restriction key on each invocation.
-        dumps.append("\n".join(line for line in dump.splitlines()
-                               if not line.startswith(("\\restrict ", "\\unrestrict "))))
-    require(dumps[0] and dumps[0] == dumps[1], "Schema dumps differ")
-    print("Matching schema SHA-256", hashlib.sha256(dumps[0].encode()).hexdigest())
-    runtime_url = f"postgresql://portal_test_runtime:{passwords['TEST_RUNTIME_PASSWORD']}@127.0.0.1:{port}/portal_test"
-    check_startup(runtime_url, sql, database_outage, hold_country_lock)
+        return migration_env(database, database + "_owner", passwords[target + "_OWNER_PASSWORD"])
+
+    def apply(database, expected, ledger, *flags):
+        command = [*migrate, *(["--", *flags] if flags else [])]
+        result = run(*command, env=owner_env(database))
+        print(database, result)
+        require(json.loads(result)["applied"] == expected, "Unexpected migration batch")
+        require(sql("SELECT name FROM public.knex_migrations ORDER BY id", database).splitlines() == ledger,
+                "Unexpected migration history or order")
+
+    apply("portal_test", [BASELINE], [BASELINE], "--baseline-only")
+    apply("portal_test", [], [BASELINE], "--baseline-only")
+    runtime_url = migration_env("portal_test", "portal_test_runtime",
+                                passwords["TEST_RUNTIME_PASSWORD"])["MIGRATION_DATABASE_URL"]
+    check_startup(runtime_url, sql, database_outage, hold_country_lock, baseline_only=True)
     counts = sql("""SELECT count(distinct table_name),count(*),count(*) FILTER(WHERE is_nullable='NO')
                     FROM information_schema.columns WHERE table_schema='portal';
                     SELECT contype,count(*),bool_and(convalidated) FROM pg_constraint
@@ -217,6 +213,72 @@ def verify(container, admin_password):
     require(len(race_rows) == 15 and all(r["status"] == "PASS" for r in race_rows), "Race failure")
     sql((HERE / "transaction-checks.sql").read_text())
     check_results(sql("COPY (SELECT * FROM lab.results ORDER BY seq) TO STDOUT WITH CSV HEADER"))
+    sql("DROP OWNED BY review_history_writer; DROP ROLE review_history_writer")
+
+    # Keep the baseline schema and ledger. Replace only synthetic data in this disposable database.
+    sql("TRUNCATE portal.account, portal.destination_country CASCADE")
+    sql((HERE / "identity-upgrade.sql").read_text())
+    stable = """
+        SELECT to_jsonb(a) FROM portal.account a ORDER BY account_id;
+        SELECT to_jsonb(c) FROM portal.client c ORDER BY client_id;
+        SELECT to_jsonb(e) FROM portal.audit_event e ORDER BY audit_event_id;
+        SELECT to_jsonb(i) - 'proof_digest' FROM portal.account_invitation i
+            WHERE invitation_id IN (lab.id(23), lab.id(24)) ORDER BY invitation_id;
+    """
+    unchanged = sql(stable)
+    before = sql("SELECT to_jsonb(i) FROM portal.account_invitation i ORDER BY invitation_id")
+    sql("CREATE TABLE portal.identity_operation (collision integer)")
+    expect_rejection(migrate, "Migration failed", env=owner_env("portal_test"))
+    require(sql("SELECT name FROM public.knex_migrations ORDER BY id") == BASELINE
+            and sql("SELECT to_jsonb(i) FROM portal.account_invitation i ORDER BY invitation_id") == before,
+            "Migration failure changed the baseline or its invitation history")
+    sql("DROP TABLE portal.identity_operation")
+    ledger = [BASELINE, IDENTITY]
+    apply("portal_test", [IDENTITY], ledger)
+    apply("portal_dev", ledger, ledger)
+    require(sql(stable) == unchanged, "Upgrade changed existing identity or terminal history")
+    require(sql("""SELECT count(*) FROM portal.account_invitation
+                   WHERE invitation_id IN (lab.id(21), lab.id(22))
+                   AND revoked_at IS NOT NULL AND redeemed_at IS NULL AND proof_digest IS NULL""") == "2",
+            "Legacy open invitations were not closed")
+    print("Verified failed upgrade rollback, retry and preserved identity history")
+    sql("DROP SCHEMA lab CASCADE")
+
+    dumps = []
+    for database in ("portal_test", "portal_dev"):
+        apply(database, [], ledger)
+        require(sql("""SELECT bool_and(pg_get_userbyid(relowner) = current_database() || '_owner')
+                       FROM pg_class WHERE relnamespace='portal'::regnamespace
+                       OR oid IN ('public.knex_migrations'::regclass,
+                                  'public.knex_migrations_lock'::regclass)""", database) == "t",
+                "Unexpected owner of migrated objects")
+        dump = run("docker", "exec", container, "pg_dump", "-U", "postgres",
+                   "--schema-only", "--no-owner", "--schema=portal", database)
+        # Compare object definitions and ACLs independently of the dump's dependency order.
+        clean = "\n".join(line for line in dump.splitlines()
+                          if not line.startswith(("\\restrict ", "\\unrestrict ")))
+        body = clean.split("-- PostgreSQL database dump complete", 1)[0].rstrip()
+        preamble, *objects = re.split(r"\n--\n(?=-- Name: )", body)
+        dumps.append("\n".join([preamble.rstrip(), *sorted(section.rstrip() for section in objects)]))
+    if not dumps[0] or dumps[0] != dumps[1]:
+        difference = "\n".join(list(unified_diff(dumps[0].splitlines(), dumps[1].splitlines(),
+                                                 fromfile="upgraded", tofile="fresh", n=1))[:100])
+        raise RuntimeError("Final schema definitions or grants differ\n" + difference)
+    print("Matching upgrade and fresh schema SHA-256", hashlib.sha256(dumps[0].encode()).hexdigest())
+    for database, other in (("portal_dev", "portal_test"), ("portal_test", "portal_dev")):
+        for role in ("owner", "fixture", "runtime"):
+            login = f"{database}_{role}"
+            password = passwords[f"{database.removeprefix('portal_').upper()}_{role.upper()}_PASSWORD"]
+            login_env = {**os.environ, "PGPASSWORD": password}
+            connect = ["docker", "exec", "-e", "PGPASSWORD", container, "psql", "-XqAt", "-h",
+                       "127.0.0.1", "-U", login, "-c", "SELECT current_user"]
+            require(run(*connect, "-d", database, env=login_env) == login, "Wrong database login")
+            expect_rejection([*connect, "-d", other], "permission denied for database", env=login_env)
+    print("Verified owner, fixture and runtime database isolation in both directions")
+    check_startup(runtime_url, sql, database_outage, hold_country_lock)
+    print(run("node", "tests/db/identity.cjs", env={"PATH": os.environ["PATH"],
+                                                   "IDENTITY_TEST_DATABASE_URL": runtime_url,
+                                                   "IDENTITY_TEST_CONTAINER": container}))
 
 
 def main():

@@ -102,12 +102,14 @@ def check_api(port, sql, database_outage, hold_country_lock, pool_max):
         sql(f"UPDATE portal.destination_country SET retired_at=now() WHERE country_id='{FIRST_ID}'")
         assert get(COUNTRIES)[0] == [second]
 
-        sql("UPDATE public.knex_migrations SET name='unexpected.cjs'")
-        try:
-            assert get("/ready", expected=503)[0]["error"]["code"] == "DATABASE_UNAVAILABLE"
-            assert get("/health")[0] == {"status": "ok"}
-        finally:
-            sql("UPDATE public.knex_migrations SET name='0001_baseline.cjs'")
+        for _, _, change, restore in schema_drifts(sql):
+            sql(change)
+            try:
+                assert get("/ready", expected=503)[0]["error"]["code"] == "DATABASE_UNAVAILABLE"
+                assert get("/health")[0] == {"status": "ok"}
+            finally:
+                sql(restore)
+            assert get("/ready")[0] == {"status": "ready"}
 
         with database_outage():
             assert get("/health")[0] == {"status": "ok"}
@@ -132,3 +134,36 @@ def check_api(port, sql, database_outage, hold_country_lock, pool_max):
     finally:
         sql(f"""DELETE FROM portal.destination_country
                 WHERE country_id IN ('{FIRST_ID}', '{SECOND_ID}', '{RETIRED_ID}')""")
+
+
+def schema_drifts(sql):
+    scenarios = []
+    for migration in ("0001_baseline.cjs", "0002_identity.cjs"):
+        row = sql(f"""SELECT row_to_json(m) FROM public.knex_migrations m
+                      WHERE name = '{migration}'""")
+        assert row
+        record = f"json_populate_record(NULL::public.knex_migrations, '{row}')"
+        scenarios.append((
+            f"missing migration {migration}", "schema_version",
+            f"DELETE FROM public.knex_migrations WHERE name = '{migration}'",
+            f"INSERT INTO public.knex_migrations SELECT * FROM {record}",
+        ))
+    scenarios.extend((
+        ("unexpected migration history", "schema_version",
+         "UPDATE public.knex_migrations SET name='unexpected.cjs' WHERE name='0002_identity.cjs'",
+         "UPDATE public.knex_migrations SET name='0002_identity.cjs' WHERE name='unexpected.cjs'"),
+        ("duplicate migration", "schema_version",
+         "INSERT INTO public.knex_migrations (id,name,batch,migration_time) VALUES "
+         "(-1,'0002_identity.cjs',2,now())",
+         "DELETE FROM public.knex_migrations WHERE id=-1"),
+        ("identity table missing", "database",
+         "ALTER TABLE portal.identity_operation RENAME TO identity_operation_hidden",
+         "ALTER TABLE portal.identity_operation_hidden RENAME TO identity_operation"),
+        ("identity column missing", "database",
+         "ALTER TABLE portal.account_invitation RENAME COLUMN proof_digest TO proof_hidden",
+         "ALTER TABLE portal.account_invitation RENAME COLUMN proof_hidden TO proof_digest"),
+        ("identity read access missing", "database",
+         "REVOKE SELECT ON portal.identity_operation FROM portal_runtime",
+         "GRANT SELECT ON portal.identity_operation TO portal_runtime"),
+    ))
+    return scenarios

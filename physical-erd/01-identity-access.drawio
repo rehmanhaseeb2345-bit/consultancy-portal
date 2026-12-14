@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" pages="1">
   <diagram id="page-01" name="01 — Identity &amp; Access">
-    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2148" pageHeight="1826" background="#FFFFFF" math="0" shadow="0">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2148" pageHeight="2084" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -648,7 +648,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="invite" value="Account invitation" parent="1" vertex="1" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;columnLines=0;html=1;fillColor=#4472C4;strokeColor=#2F528F;fontColor=#ffffff;fontSize=16;fontStyle=1;verticalAlign=middle;">
-          <mxGeometry x="24" y="383" width="594" height="216" as="geometry" />
+          <mxGeometry x="24" y="383" width="594" height="242" as="geometry" />
         </mxCell>
         <mxCell id="invite__invitation_id" value="" parent="invite" vertex="1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;strokeColor=#B4C7E7;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=#FFFFFF;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;">
           <mxGeometry x="0" y="34" width="594" height="26" as="geometry" />
@@ -881,6 +881,39 @@
             <mxRectangle width="79" height="26" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="invite__proof_digest" value="" parent="invite" vertex="1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;strokeColor=#B4C7E7;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=#FFFFFF;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;">
+          <mxGeometry x="0" y="216" width="594" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="invite__proof_digest__key" value="UQ" parent="invite__proof_digest" vertex="1" style="shape=partialRectangle;overflow=hidden;connectable=0;fillColor=none;strokeColor=#B4C7E7;top=0;left=0;bottom=1;right=1;pointerEvents=1;html=1;align=center;fontSize=11;fontStyle=1;fontColor=#2E5C99;spacingLeft=0;verticalAlign=middle;">
+          <mxGeometry x="0" y="0" width="42" height="26" as="geometry">
+            <mxRectangle width="42" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="invite__proof_digest__field" value="proof_digest" parent="invite__proof_digest" vertex="1" style="shape=partialRectangle;overflow=hidden;connectable=0;fillColor=none;strokeColor=#B4C7E7;top=0;left=0;bottom=1;right=1;pointerEvents=1;html=1;align=left;spacingLeft=6;fontSize=13;fontColor=#192F46;verticalAlign=middle;">
+          <mxGeometry x="42" y="0" width="177" height="26" as="geometry">
+            <mxRectangle width="177" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="invite__proof_digest-ptype" parent="invite__proof_digest" value="bytea" style="shape=partialRectangle;overflow=hidden;connectable=0;fillColor=none;strokeColor=#B4C7E7;top=0;left=0;bottom=1;right=1;pointerEvents=1;html=1;align=left;spacingLeft=6;fontSize=11;fontColor=#2B5876;verticalAlign=middle;fontStyle=0;" vertex="1">
+          <mxGeometry x="219" y="0" width="88" height="26" as="geometry">
+            <mxRectangle width="88" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="invite__proof_digest-pnull" parent="invite__proof_digest" value="NULL" style="shape=partialRectangle;overflow=hidden;connectable=0;fillColor=none;strokeColor=#B4C7E7;top=0;left=0;bottom=1;right=1;pointerEvents=1;html=1;align=left;spacingLeft=6;fontSize=11;fontColor=#6B7C8F;verticalAlign=middle;fontStyle=0;" vertex="1">
+          <mxGeometry x="307" y="0" width="72" height="26" as="geometry">
+            <mxRectangle width="72" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="invite__proof_digest-pdefault" parent="invite__proof_digest" value="" style="shape=partialRectangle;overflow=hidden;connectable=0;fillColor=none;strokeColor=#B4C7E7;top=0;left=0;bottom=1;right=1;pointerEvents=1;html=1;align=left;spacingLeft=6;fontSize=11;fontColor=#6A4F12;verticalAlign=middle;fontStyle=0;" vertex="1">
+          <mxGeometry x="379" y="0" width="136" height="26" as="geometry">
+            <mxRectangle width="136" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="invite__proof_digest__note" value="Legacy NULL" parent="invite__proof_digest" vertex="1" style="shape=partialRectangle;overflow=hidden;connectable=0;fillColor=none;strokeColor=#B4C7E7;top=0;left=0;bottom=1;right=0;pointerEvents=1;html=1;align=left;spacingLeft=6;fontSize=12;fontColor=#52657B;verticalAlign=middle;">
+          <mxGeometry x="515" y="0" width="79" height="26" as="geometry">
+            <mxRectangle width="79" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="case" value="Consultancy case  ·  section 02" parent="1" vertex="1" style="shape=table;startSize=34;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;columnLines=0;html=1;fillColor=#8D693A;strokeColor=#705228;fontColor=#ffffff;fontSize=16;fontStyle=1;verticalAlign=middle;">
           <mxGeometry x="1467" y="476" width="612" height="86" as="geometry" />
         </mxCell>
@@ -1007,8 +1040,8 @@
         <mxCell id="client-rule" value="A client can have a case before they have a login." parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=13;fontColor=#384963;fontStyle=0;">
           <mxGeometry x="1467" y="377" width="335" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="invite-rule" value="Each resend creates a new invitation." parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=13;fontColor=#384963;fontStyle=0;">
-          <mxGeometry x="24" y="604" width="315" height="20" as="geometry" />
+        <mxCell id="invite-rule" value="Resend creates a new invitation and closes its predecessor." parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=13;fontColor=#384963;fontStyle=0;">
+          <mxGeometry x="640" y="576" width="400" height="20" as="geometry" />
         </mxCell>
         <mxCell id="key-title" value="Reading the tables" parent="1" vertex="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=17;fontColor=#203D67;fontStyle=1;">
           <mxGeometry x="24" y="757" width="260" height="26" as="geometry" />
@@ -1031,7 +1064,7 @@
         <mxCell id="role-Employee" value="Employee" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=14;fontColor=#203D67;fontStyle=1;">
           <mxGeometry x="24" y="690" width="86" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="permission-Employee" value="Registers clients, sees limited case summaries and manages assigned cases." vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=14;fontColor=#304760;fontStyle=0;">
+        <mxCell id="permission-Employee" value="Registers clients and manages invitations for clients they registered." vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=14;fontColor=#304760;fontStyle=0;">
           <mxGeometry x="114" y="690" width="548" height="22" as="geometry" />
         </mxCell>
         <mxCell id="role-Client" value="Client" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Helvetica;fontSize=14;fontColor=#203D67;fontStyle=1;">
@@ -1055,10 +1088,10 @@
         <mxCell id="phys-rule" parent="1" value="" style="line;strokeWidth=2;strokeColor=#203D67;html=1;" vertex="1">
           <mxGeometry x="24" y="905" width="2100" height="4" as="geometry" />
         </mxCell>
-        <mxCell id="phys-heading" parent="1" value="Physical specification · PostgreSQL 16 baseline 0001" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;fontFamily=Helvetica;fontColor=#29465A;fontSize=26;fontColor=#203D67;fontStyle=1;" vertex="1">
+        <mxCell id="phys-heading" parent="1" value="Physical specification · PostgreSQL 16 through migration 0002" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;fontFamily=Helvetica;fontColor=#29465A;fontSize=26;fontColor=#203D67;fontStyle=1;" vertex="1">
           <mxGeometry x="24" y="929" width="2100" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="phys-status" parent="1" value="Baseline 0001 · portal · 8 December 2026 · check_client_account and check_linked_role keep client links consistent when accounts change. Offline clients remain supported." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;fontFamily=Helvetica;fontColor=#29465A;fontSize=13;fontColor=#29465A;fontStyle=0;" vertex="1">
+        <mxCell id="phys-status" parent="1" value="Migration 0002 adds invitation proof and identity operations. Role-link checks remain active. The runtime has scoped identity grants." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;fontFamily=Helvetica;fontColor=#29465A;fontSize=13;fontColor=#29465A;fontStyle=0;" vertex="1">
           <mxGeometry x="24" y="973" width="2100" height="22" as="geometry" />
         </mxCell>
         <mxCell id="phys-legend" parent="1" value="&lt;b&gt;Row&lt;/b&gt; = key · column · PostgreSQL type · &lt;b&gt;NN&lt;/b&gt; = NOT NULL, &lt;b&gt;NULL&lt;/b&gt; = optional · default · note. An a + b row shows both columns; &lt;b&gt;NN + NULL&lt;/b&gt; means the first is required and the second optional.&lt;br&gt;&lt;b&gt;(P)&lt;/b&gt; on an amber cell = provisional choice: its type, nullability, default or allowed values need an owner or student decision. &lt;span style=&quot;background-color:#FFF0C2;color:#7A4A00;&quot;&gt;&amp;nbsp;&lt;b&gt;P&lt;/b&gt;&amp;nbsp;&lt;/span&gt; marks a provisional constraint or index in the register.&lt;br&gt;&lt;b&gt;Defaults&lt;/b&gt;: gen_random_uuid() = new independent UUID key · CURRENT_TIMESTAMP = transaction time · false = private until made visible. History numbers, FK-only ids and case_fee.case_id have no default: the trusted writer supplies them.&lt;br&gt;&lt;b&gt;Foreign keys&lt;/b&gt;: NOT DEFERRABLE, ON UPDATE RESTRICT, ON DELETE RESTRICT; MATCH SIMPLE unless MATCH FULL is shown. &lt;b&gt;CHECK&lt;/b&gt; rules pass when the checked value is NULL (NOT NULL is separate); nonblank = contains a non-space character. PK and UNIQUE constraints create their own unique indexes.&lt;br&gt;&lt;b&gt;Badges&lt;/b&gt;: APPEND-ONLY = future history writers may only INSERT and SELECT; corrections are new rows. &lt;span style=&quot;background-color:#FFF0C2;color:#7A4A00;&quot;&gt;&lt;b&gt;&amp;nbsp;1..* same tx&amp;nbsp;&lt;/b&gt;&lt;/span&gt; = the drawn minimum of one child (1..*) is a transaction obligation: save the parent and this first child row in one transaction. [H3]" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fontFamily=Helvetica;fontSize=12;fontColor=#29465A;fillColor=#F7F9FC;strokeColor=#C8D5E2;fontSize=13;fillColor=#FFFFFF;" vertex="1">
@@ -1073,7 +1106,7 @@
         <mxCell id="phys-reg-client" parent="1" value="&lt;b&gt;&lt;font style=&quot;font-size:14px&quot; color=&quot;#203D67&quot;&gt;client&lt;/font&gt;&lt;/b&gt; &amp;nbsp;&lt;font color=&quot;#52657B&quot;&gt;9 columns&lt;/font&gt;&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp; pk_client &lt;font face=&quot;Courier New&quot;&gt;(client_id)&lt;/font&gt;&lt;br&gt;&lt;b&gt;UQ&lt;/b&gt;&amp;nbsp; uq_client_1 &lt;font face=&quot;Courier New&quot;&gt;(client_reference)&lt;/font&gt;&lt;br&gt;&lt;b&gt;UQ&lt;/b&gt;&amp;nbsp; uq_client_2 &lt;font face=&quot;Courier New&quot;&gt;(account_id)&lt;/font&gt;&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp; fk_client_1 &lt;font face=&quot;Courier New&quot;&gt;(account_id)&lt;/font&gt; &amp;#8594; account &lt;font face=&quot;Courier New&quot;&gt;(account_id)&lt;/font&gt; · MATCH SIMPLE · ON UPDATE RESTRICT · ON DELETE RESTRICT&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp; fk_client_2 &lt;font face=&quot;Courier New&quot;&gt;(registered_by_account_id)&lt;/font&gt; &amp;#8594; account &lt;font face=&quot;Courier New&quot;&gt;(account_id)&lt;/font&gt; · MATCH SIMPLE · ON UPDATE RESTRICT · ON DELETE RESTRICT&lt;br&gt;&lt;b&gt;CK&lt;/b&gt;&amp;nbsp; nonblank: ck_client_&amp;#8249;col&amp;#8250;_nonblank &lt;font face=&quot;Courier New&quot;&gt;‹col› ~ '[^[:space:]]'&lt;/font&gt; for client_reference, full_name, contact_phone, contact_email, preferred_language" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fontFamily=Helvetica;fontSize=12;fontColor=#29465A;fillColor=#F7F9FC;strokeColor=#C8D5E2;" vertex="1">
           <mxGeometry x="1089" y="1179" width="1035" height="151" as="geometry" />
         </mxCell>
-        <mxCell id="phys-reg-account_invitation" parent="1" value="&lt;b&gt;&lt;font style=&quot;font-size:14px&quot; color=&quot;#203D67&quot;&gt;account_invitation&lt;/font&gt;&lt;/b&gt; &amp;nbsp;&lt;font color=&quot;#52657B&quot;&gt;7 columns&lt;/font&gt;&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp; pk_account_invitation &lt;font face=&quot;Courier New&quot;&gt;(invitation_id)&lt;/font&gt;&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp; fk_account_invitation_1 &lt;font face=&quot;Courier New&quot;&gt;(invitee_account_id)&lt;/font&gt; &amp;#8594; account &lt;font face=&quot;Courier New&quot;&gt;(account_id)&lt;/font&gt; · MATCH SIMPLE · ON UPDATE RESTRICT · ON DELETE RESTRICT&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp; fk_account_invitation_2 &lt;font face=&quot;Courier New&quot;&gt;(issued_by_account_id)&lt;/font&gt; &amp;#8594; account &lt;font face=&quot;Courier New&quot;&gt;(account_id)&lt;/font&gt; · MATCH SIMPLE · ON UPDATE RESTRICT · ON DELETE RESTRICT&lt;br&gt;&lt;b&gt;CK&lt;/b&gt;&amp;nbsp; ck_account_invitation_expiry &lt;font face=&quot;Courier New&quot;&gt;expires_at &amp;gt; issued_at&lt;/font&gt;&lt;br&gt;&lt;b&gt;CK&lt;/b&gt;&amp;nbsp; ck_account_invitation_redemption &lt;font face=&quot;Courier New&quot;&gt;redeemed_at &amp;gt;= issued_at AND redeemed_at &amp;lt; expires_at&lt;/font&gt;&lt;br&gt;&lt;b&gt;CK&lt;/b&gt;&amp;nbsp; ck_account_invitation_revocation &lt;font face=&quot;Courier New&quot;&gt;revoked_at &amp;gt;= issued_at&lt;/font&gt;&lt;br&gt;&lt;b&gt;CK&lt;/b&gt;&amp;nbsp; ck_account_invitation_one_end &lt;font face=&quot;Courier New&quot;&gt;num_nonnulls(redeemed_at, revoked_at) &amp;lt;= 1&lt;/font&gt; &lt;span style=&quot;background-color:#FFF0C2;color:#7A4A00;&quot;&gt;&amp;nbsp;&lt;b&gt;P&lt;/b&gt;&amp;nbsp;&lt;/span&gt; &lt;i&gt;&lt;font color=&quot;#7A4A00&quot;&gt;revocation after redemption, or disable access instead? [M2]&lt;/font&gt;&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fontFamily=Helvetica;fontSize=12;fontColor=#29465A;fillColor=#F7F9FC;strokeColor=#C8D5E2;" vertex="1">
+        <mxCell id="phys-reg-account_invitation" parent="1" value="&lt;b&gt;&lt;font style=&quot;font-size:14px&quot; color=&quot;#203D67&quot;&gt;account_invitation&lt;/font&gt;&lt;/b&gt; &amp;nbsp;&lt;font color=&quot;#52657B&quot;&gt;8 columns&lt;/font&gt;&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp; pk_account_invitation &lt;font face=&quot;Courier New&quot;&gt;(invitation_id)&lt;/font&gt;&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp; fk_account_invitation_1 &lt;font face=&quot;Courier New&quot;&gt;(invitee_account_id)&lt;/font&gt; &amp;#8594; account &lt;font face=&quot;Courier New&quot;&gt;(account_id)&lt;/font&gt; · MATCH SIMPLE · ON UPDATE RESTRICT · ON DELETE RESTRICT&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp; fk_account_invitation_2 &lt;font face=&quot;Courier New&quot;&gt;(issued_by_account_id)&lt;/font&gt; &amp;#8594; account &lt;font face=&quot;Courier New&quot;&gt;(account_id)&lt;/font&gt; · MATCH SIMPLE · ON UPDATE RESTRICT · ON DELETE RESTRICT&lt;br&gt;&lt;b&gt;CK&lt;/b&gt;&amp;nbsp; ck_account_invitation_expiry &lt;font face=&quot;Courier New&quot;&gt;expires_at &amp;gt; issued_at&lt;/font&gt;&lt;br&gt;&lt;b&gt;CK&lt;/b&gt;&amp;nbsp; ck_account_invitation_redemption &lt;font face=&quot;Courier New&quot;&gt;redeemed_at &amp;gt;= issued_at AND redeemed_at &amp;lt; expires_at&lt;/font&gt;&lt;br&gt;&lt;b&gt;CK&lt;/b&gt;&amp;nbsp; ck_account_invitation_revocation &lt;font face=&quot;Courier New&quot;&gt;revoked_at &amp;gt;= issued_at&lt;/font&gt;&lt;br&gt;&lt;b&gt;CK&lt;/b&gt;&amp;nbsp; ck_account_invitation_one_end &lt;font face=&quot;Courier New&quot;&gt;num_nonnulls(redeemed_at, revoked_at) &amp;lt;= 1&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fontFamily=Helvetica;fontSize=12;fontColor=#29465A;fillColor=#F7F9FC;strokeColor=#C8D5E2;" vertex="1">
           <mxGeometry x="24" y="1350" width="1035" height="151" as="geometry" />
         </mxCell>
         <mxCell id="phys-reg-external" parent="1" value="Login identity is owned by the external provider: it is not a portal table and has no PostgreSQL columns. account.auth_subject stores its subject." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;fontFamily=Helvetica;fontColor=#29465A;fontSize=13;fontColor=#52657B;fontStyle=0;" vertex="1">
@@ -1093,6 +1126,9 @@
         </mxCell>
         <mxCell id="phys-obl-3" parent="1" value="&lt;b&gt;&lt;font style=&quot;font-size:15px&quot; color=&quot;#203D67&quot;&gt;Provisional — owner / student / provider decision&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;background-color:#FFF0C2;color:#7A4A00;&quot;&gt;&amp;nbsp;&lt;b&gt;P&lt;/b&gt;&amp;nbsp;&lt;/span&gt;&amp;nbsp; auth_subject required, unique for one issuer, exact comparison (uq_account_1). [M2]&lt;br&gt;&lt;span style=&quot;background-color:#FFF0C2;color:#7A4A00;&quot;&gt;&amp;nbsp;&lt;b&gt;P&lt;/b&gt;&amp;nbsp;&lt;/span&gt;&amp;nbsp; Staff display name required; client display name empty (ck_account_staff_name).&lt;br&gt;&lt;span style=&quot;background-color:#FFF0C2;color:#7A4A00;&quot;&gt;&amp;nbsp;&lt;b&gt;P&lt;/b&gt;&amp;nbsp;&lt;/span&gt;&amp;nbsp; Code spellings for role and access_state.&lt;br&gt;&lt;span style=&quot;background-color:#FFF0C2;color:#7A4A00;&quot;&gt;&amp;nbsp;&lt;b&gt;P&lt;/b&gt;&amp;nbsp;&lt;/span&gt;&amp;nbsp; Does a resend revoke older links at once? After redemption, is revocation allowed, or should it mean disabling access (ck_account_invitation_one_end)?&lt;br&gt;&lt;span style=&quot;background-color:#FFF0C2;color:#7A4A00;&quot;&gt;&amp;nbsp;&lt;b&gt;P&lt;/b&gt;&amp;nbsp;&lt;/span&gt;&amp;nbsp; Verified-email binding, account recovery and session revocation with the provider." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fontFamily=Helvetica;fontSize=12;fontColor=#29465A;fillColor=#F7F9FC;strokeColor=#C8D5E2;fontSize=13;fillColor=#FFFBEF;strokeColor=#E0B755;" vertex="1">
           <mxGeometry x="1621.5" y="1601" width="502.5" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="migration-0002-operation" parent="1" value="&lt;b&gt;identity_operation · migration 0002&lt;/b&gt;&lt;br&gt;PK operation_id (UUID), request_key (UUID), operation_kind and target_key (text)&lt;br&gt;Actor FK actor_account_id → account. Unique actor + request_key.&lt;br&gt;request_fingerprint and optional email_fingerprint (32-byte digests)&lt;br&gt;state, attempts, created_at and optional delivery_state&lt;br&gt;Optional provider_username and provider_sub&lt;br&gt;Optional result FKs account_id → account and invitation_id → account_invitation&lt;br&gt;One unfinished operation per target and per login fingerprint.&lt;br&gt;Invitations require a unique 32-byte digest on insert. Legacy history may lack it.&lt;br&gt;One open invite per account. Terminal timestamps are protected." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=9;fontFamily=Helvetica;fontSize=12;fontColor=#29465A;fillColor=#F7F9FC;strokeColor=#97B3D0;" vertex="1">
+          <mxGeometry x="24" y="1810" width="1035" height="234" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

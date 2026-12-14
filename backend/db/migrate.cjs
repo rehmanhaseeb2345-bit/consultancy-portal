@@ -44,7 +44,9 @@ async function migrate() {
     if (!target.runtime_ready) {
       throw new Error('Provision the restricted portal_runtime NOLOGIN group before migrating');
     }
-    const [, applied] = await db.migrate.latest();
+    const [, applied] = process.argv[2] === '--baseline-only'
+      ? await db.migrate.up({ name: '0001_baseline.cjs' })
+      : await db.migrate.latest();
     console.log(JSON.stringify({ applied }));
   } finally {
     await db.destroy();

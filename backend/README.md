@@ -1,6 +1,6 @@
 # Consultancy portal backend
 
-Phase 00 provides a local, read-only API for active destination countries. Work from `Main_project/backend`. Git tracks the project from the parent folder. [Phase 00 handoff](docs/00.8-handoff.md)
+The backend serves a local, read-only API for active destination countries. Step 01.2 adds the identity schema and shared access checks for later routes. Work from `Main_project/backend`. [Phase 00 handoff](docs/00.8-handoff.md) · [Step 01.2 verification](docs/01.2-identity-foundation.md)
 
 ## Quick start
 
@@ -21,7 +21,7 @@ The country response contains Testland A and Testland B with their IDs. For live
 
 ## Verify the backend
 
-Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The latter starts and removes a separate test container and can run independently of the local development database. The acceptance report records all 13 checks. [Verification record](docs/00.7-verification.md)
+Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The verifier starts and removes a separate test container. It checks the original schema at `0001`, then compares a populated upgrade with a fresh database at `0002`. [Phase 00 verification record](docs/00.7-verification.md)
 
 `npm run db:local` is the normal way to apply pending migrations and seed local data. To migrate an already provisioned database on its own, use the migration owner credential with `npm run db:migrate`. [Migration instructions](docs/00.2.3-baseline.md)
 

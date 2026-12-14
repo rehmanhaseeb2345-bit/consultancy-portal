@@ -1,11 +1,25 @@
-const expectedMigrations = ['0001_baseline.cjs'];
+const expectedMigrations = ['0001_baseline.cjs', '0002_identity.cjs'];
 
 async function hasExpectedSchema(pool) {
   const { rows: [row] } = await pool.query(
-    // The zero-row subquery verifies that the runtime can read the expected columns.
+    // The zero-row subqueries check name resolution and permissions without reading private data.
     `SELECT array_agg(name::text ORDER BY name) AS migrations,
             (SELECT ROW(country_id, country_name, retired_at)
-             FROM portal.destination_country LIMIT 0) AS country_columns
+             FROM portal.destination_country LIMIT 0) AS country_columns,
+            (SELECT ROW(account_id, auth_subject, display_name, role, access_state, activated_at)
+             FROM portal.account LIMIT 0) AS account_columns,
+            (SELECT ROW(client_id, client_reference, account_id, full_name, contact_phone, contact_email,
+                        preferred_language, registered_by_account_id)
+             FROM portal.client LIMIT 0) AS client_columns,
+            (SELECT ROW(invitation_id, invitee_account_id, issued_by_account_id, issued_at, expires_at,
+                        redeemed_at, revoked_at, proof_digest)
+             FROM portal.account_invitation LIMIT 0) AS invitation_columns,
+            (SELECT ROW(audit_event_id, actor_account_id, actor_kind, action, target_kind, target_key, occurred_at)
+             FROM portal.audit_event LIMIT 0) AS audit_columns,
+            (SELECT ROW(operation_id, actor_account_id, request_key, operation_kind, target_key, request_fingerprint,
+                        email_fingerprint, state, attempts, provider_username, provider_sub, account_id,
+                        invitation_id, delivery_state)
+             FROM portal.identity_operation LIMIT 0) AS operation_columns
      FROM public.knex_migrations`,
   );
   return Array.isArray(row.migrations) &&

@@ -4,6 +4,7 @@ const { isDeepStrictEqual, parseEnv } = require('node:util');
 const { resolve } = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { Client } = require('pg');
+const { hasExpectedSchema } = require('../../src/db/readiness');
 
 const root = resolve(__dirname, '../..');
 const localEnv = resolve(root, '.env');
@@ -96,11 +97,11 @@ async function seedAndVerify(values, target) {
       { country_name: 'Retired Testland', active: false },
     ];
     if (!isDeepStrictEqual(rows, expected)) throw new Error('Unexpected country fixtures');
-    const version = await db.query('SELECT name FROM public.knex_migrations');
-    if (!version.rows.some(row => row.name === '0001_baseline.cjs')) {
-      throw new Error('Baseline missing');
+    if (!(await hasExpectedSchema(db))) {
+      throw new Error('Unexpected migration history');
     }
-    await denied(() => db.query('SELECT * FROM portal.client'));
+    await denied(() => db.query('UPDATE portal.account SET role=role WHERE false'));
+    await denied(() => db.query('UPDATE portal.audit_event SET action=action WHERE false'));
     await denied(() => db.query('UPDATE portal.destination_country SET retired_at=now() WHERE false'));
     await denied(() => db.query('SELECT * FROM public.knex_migrations'));
   });

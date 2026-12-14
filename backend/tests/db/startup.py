@@ -12,7 +12,7 @@ from tempfile import TemporaryFile
 import time
 from urllib.parse import urlsplit
 
-from api import COUNTRIES, check_api, request, wait_for_country_queries
+from api import COUNTRIES, check_api, request, schema_drifts, wait_for_country_queries
 
 ROOT = Path(__file__).resolve().parents[2]
 POOL_MAX = 2
@@ -45,7 +45,7 @@ def check_active_shutdown(server, http_port, sql, hold_country_lock):
         return started
 
 
-def check_startup(database_url, sql, database_outage, hold_country_lock):
+def check_startup(database_url, sql, database_outage, hold_country_lock, *, baseline_only=False):
     with socket.socket() as reserved:
         reserved.bind(("127.0.0.1", 0))
         http_port = reserved.getsockname()[1]
@@ -85,6 +85,10 @@ def check_startup(database_url, sql, database_outage, hold_country_lock):
         check(sessions() == "0", "Failed startup left a database session")
         print("Startup rejected:", scenario)
 
+    if baseline_only:
+        expect_failure("schema at the 0001 checkpoint", "database")
+        return
+
     expect_failure("missing configuration", "configuration", DATABASE_URL="")
     expect_failure("wrong password", "database",
                    DATABASE_URL=database_url.replace(password, "synthetic-wrong-password", 1))
@@ -97,11 +101,12 @@ def check_startup(database_url, sql, database_outage, hold_country_lock):
         unreachable.listen()
         expect_failure("database handshake stalled", "database", DATABASE_URL=unavailable_url)
 
-    sql("UPDATE public.knex_migrations SET name='unexpected.cjs'")
-    try:
-        expect_failure("unexpected migration history", "schema_version")
-    finally:
-        sql("UPDATE public.knex_migrations SET name='0001_baseline.cjs'")
+    for scenario, stage, change, restore in schema_drifts(sql):
+        sql(change)
+        try:
+            expect_failure(scenario, stage)
+        finally:
+            sql(restore)
 
     sql("REVOKE SELECT ON portal.destination_country FROM portal_runtime")
     try:
