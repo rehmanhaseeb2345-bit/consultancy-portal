@@ -4,6 +4,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env.app src/server.js",
     "dev": "node --watch --env-file-if-exists=.env.app src/server.js",
+    "identity:bootstrap-owner": "node --env-file=.env.app --env-file=.env.owner src/server.js --bootstrap-owner",
     "test": "node --test tests/unit/*.test.js",
     "db:local": "node db/local/setup.cjs",
     "db:local:stop": "node db/local/setup.cjs stop",
@@ -11,8 +12,12 @@
     "db:verify": "python3 tests/db/verify.py"
   },
   "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "3.1189.0",
+    "@aws-sdk/client-sesv2": "3.1189.0",
+    "aws-jwt-verify": "5.2.1",
     "express": "5.3.0",
     "knex": "3.3.0",
+    "openid-client": "6.9.1",
     "pg": "8.23.1"
   }
 }

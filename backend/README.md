@@ -1,6 +1,6 @@
 # Consultancy portal backend
 
-The backend serves a local, read-only API for active destination countries. Step 01.2 adds the identity schema and shared access checks for later routes. Work from `Main_project/backend`. [Phase 00 handoff](docs/00.8-handoff.md) · [Step 01.2 verification](docs/01.2-identity-foundation.md)
+The backend serves a local API for active destination countries. With a development Cognito pool configured, it also serves signed-in users' account summaries and lets staff register clients. Work from `Main_project/backend`. [Step 01.2 verification](docs/01.2-identity-foundation.md) · [Step 01.3 Cognito setup](docs/01.3-cognito-setup.md)
 
 ## Quick start
 
@@ -21,9 +21,23 @@ The country response contains Testland A and Testland B with their IDs. For live
 
 ## Verify the backend
 
-Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The verifier starts and removes a separate test container. It checks the original schema at `0001`, then compares a populated upgrade with a fresh database at `0002`. [Phase 00 verification record](docs/00.7-verification.md)
+Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The verifier starts and removes a separate test container. It checks the original schema at `0001`, then compares a populated upgrade with a fresh database at `0003`. [Phase 00 verification record](docs/00.7-verification.md)
 
 `npm run db:local` is the normal way to apply pending migrations and seed local data. To migrate an already provisioned database on its own, use the migration owner credential with `npm run db:migrate`. [Migration instructions](docs/00.2.3-baseline.md)
+
+## Client registration
+
+Send `POST /api/v1/clients` with an owner or employee bearer token, `Content-Type: application/json` and a UUID in the `Idempotency-Key` header. Keep `OPERATION_HMAC_KEY` in `.env.app` stable so the backend can recognise retries across restarts. Use the same request key to retry the same registration. Reusing it with different details returns `409`.
+
+```json
+{
+  "full_name": "Fictional Client",
+  "contact_phone": "+44 20 7946 0958",
+  "preferred_language": "en"
+}
+```
+
+`contact_email` and `preferred_language` are optional. A successful registration returns `201`, a client reference and `has_login: false`. Staff can register people with shared contact details using separate request keys. With `GET /api/v1/clients/:clientId`, owners can read any client and employees can read clients they registered. Clients use `GET /api/v1/clients/me` to read the record linked to their signed-in account.
 
 ## Project files
 

@@ -1,4 +1,4 @@
-const expectedMigrations = ['0001_baseline.cjs', '0002_identity.cjs'];
+const expectedMigrations = ['0001_baseline.cjs', '0002_identity.cjs', '0003_client_registration.cjs'];
 
 async function hasExpectedSchema(pool) {
   const { rows: [row] } = await pool.query(
@@ -9,7 +9,7 @@ async function hasExpectedSchema(pool) {
             (SELECT ROW(account_id, auth_subject, display_name, role, access_state, activated_at)
              FROM portal.account LIMIT 0) AS account_columns,
             (SELECT ROW(client_id, client_reference, account_id, full_name, contact_phone, contact_email,
-                        preferred_language, registered_by_account_id)
+                        preferred_language, registered_by_account_id, registered_at)
              FROM portal.client LIMIT 0) AS client_columns,
             (SELECT ROW(invitation_id, invitee_account_id, issued_by_account_id, issued_at, expires_at,
                         redeemed_at, revoked_at, proof_digest)
@@ -19,7 +19,9 @@ async function hasExpectedSchema(pool) {
             (SELECT ROW(operation_id, actor_account_id, request_key, operation_kind, target_key, request_fingerprint,
                         email_fingerprint, state, attempts, provider_username, provider_sub, account_id,
                         invitation_id, delivery_state)
-             FROM portal.identity_operation LIMIT 0) AS operation_columns
+             FROM portal.identity_operation LIMIT 0) AS operation_columns,
+            (SELECT ROW(actor_account_id, request_key, request_fingerprint, client_id)
+             FROM portal.client_registration_request LIMIT 0) AS client_request_columns
      FROM public.knex_migrations`,
   );
   return Array.isArray(row.migrations) &&

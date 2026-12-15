@@ -23,6 +23,7 @@ REFERENCE = ROOT / "db/reference/postgresql-review"
 IMAGE = "postgres:16-alpine"
 BASELINE = "0001_baseline.cjs"
 IDENTITY = "0002_identity.cjs"
+REGISTRATION = "0003_client_registration.cjs"
 # IDs are positions among the original GAP rows in sql-results.csv.
 DB_RULES = {1: "check_client_account", 9: "check_task_zone", 23: "uq_pending_email_attempt",
             **{i: "check_notification_case" for i in range(13, 18)}}
@@ -233,8 +234,8 @@ def verify(container, admin_password):
             and sql("SELECT to_jsonb(i) FROM portal.account_invitation i ORDER BY invitation_id") == before,
             "Migration failure changed the baseline or its invitation history")
     sql("DROP TABLE portal.identity_operation")
-    ledger = [BASELINE, IDENTITY]
-    apply("portal_test", [IDENTITY], ledger)
+    ledger = [BASELINE, IDENTITY, REGISTRATION]
+    apply("portal_test", [IDENTITY, REGISTRATION], ledger)
     apply("portal_dev", ledger, ledger)
     require(sql(stable) == unchanged, "Upgrade changed existing identity or terminal history")
     require(sql("""SELECT count(*) FROM portal.account_invitation
@@ -276,8 +277,11 @@ def verify(container, admin_password):
             expect_rejection([*connect, "-d", other], "permission denied for database", env=login_env)
     print("Verified owner, fixture and runtime database isolation in both directions")
     check_startup(runtime_url, sql, database_outage, hold_country_lock)
+    sql(f"ALTER DATABASE portal_dev SET portal.verifier_container = '{container}'", "portal_dev")
     print(run("node", "tests/db/identity.cjs", env={"PATH": os.environ["PATH"],
                                                    "IDENTITY_TEST_DATABASE_URL": runtime_url,
+                                                   "IDENTITY_OWNER_TEST_DATABASE_URL":
+                                                       owner_env("portal_dev")["MIGRATION_DATABASE_URL"],
                                                    "IDENTITY_TEST_CONTAINER": container}))
 
 
@@ -295,8 +299,13 @@ def main():
         verify(container, password)
     finally:
         run("docker", "stop", "-t", "5", container)
-        require(not run("docker", "ps", "-aq", "--filter", f"id={container}"),
-                "Temporary container still exists")
+        # Docker can report a successful stop before finishing automatic removal.
+        for _ in range(20):
+            if not run("docker", "ps", "-aq", "--filter", f"id={container}"):
+                break
+            time.sleep(0.2)
+        else:
+            raise RuntimeError("Temporary container still exists")
         print("Removed temporary container", container[:12])
 
 

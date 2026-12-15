@@ -14,13 +14,13 @@ function methodNotAllowed(_req, res) {
   sendError(res, 405, 'METHOD_NOT_ALLOWED', 'Use GET or HEAD for this route');
 }
 
-function readOnlyRoute(router, path, handler) {
+function readOnlyRoute(router, path, ...handlers) {
   router.route(path)
     .all((_req, res, next) => {
       res.set('Cache-Control', 'no-store');
       next();
     })
-    .get(rejectInput, handler)
+    .get(rejectInput, ...handlers)
     .all(methodNotAllowed);
 }
 

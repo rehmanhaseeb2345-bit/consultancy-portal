@@ -138,7 +138,7 @@ def check_api(port, sql, database_outage, hold_country_lock, pool_max):
 
 def schema_drifts(sql):
     scenarios = []
-    for migration in ("0001_baseline.cjs", "0002_identity.cjs"):
+    for migration in ("0001_baseline.cjs", "0002_identity.cjs", "0003_client_registration.cjs"):
         row = sql(f"""SELECT row_to_json(m) FROM public.knex_migrations m
                       WHERE name = '{migration}'""")
         assert row
@@ -165,5 +165,8 @@ def schema_drifts(sql):
         ("identity read access missing", "database",
          "REVOKE SELECT ON portal.identity_operation FROM portal_runtime",
          "GRANT SELECT ON portal.identity_operation TO portal_runtime"),
+        ("client registration history missing", "database",
+         "ALTER TABLE portal.client_registration_request RENAME TO client_registration_hidden",
+         "ALTER TABLE portal.client_registration_hidden RENAME TO client_registration_request"),
     ))
     return scenarios

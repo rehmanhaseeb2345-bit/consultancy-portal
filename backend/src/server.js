@@ -2,9 +2,14 @@ const { once } = require('node:events');
 const { createServer } = require('node:http');
 const { createApp } = require('./app');
 const { loadConfig } = require('./config/env');
+const { identityConfig } = require('./config/identity');
 const { createPool } = require('./db/pool');
 const { hasExpectedSchema } = require('./db/readiness');
 const { createApiRouter } = require('./routes/api');
+const { createCognitoProvider } = require('./modules/identity/cognito');
+const { createManagedLogin } = require('./modules/identity/managed-login');
+const { createHarness } = require('./modules/identity/harness');
+const { bootstrapConfig, bootstrapOwner } = require('./modules/identity/bootstrap');
 
 const shutdownTimeoutMs = 10000;
 
@@ -13,7 +18,7 @@ function writeLog(record) {
   output(JSON.stringify(record));
 }
 
-function run(config) {
+function run(config, identity, ownerSetup) {
   function log(record) {
     if (config.logLevel === 'info' ||
         (config.logLevel === 'error' && record.level === 'error')) {
@@ -24,7 +29,18 @@ function run(config) {
   const pool = createPool(config, () => {
     log({ level: 'error', event: 'idle_database_connection_failed' });
   });
-  const server = createServer(createApp({ router: createApiRouter(pool), log }));
+  const provider = identity ? createCognitoProvider(identity) : undefined;
+  const ownerPool = ownerSetup
+    ? createPool({ databaseUrl: ownerSetup.databaseUrl, poolMax: 1 }, () => {
+      log({ level: 'error', event: 'owner_database_connection_failed' });
+    })
+    : undefined;
+  const router = createApiRouter(pool, provider, identity?.operationKey);
+  if (provider) {
+    const bootstrap = ownerPool ? token => bootstrapOwner(ownerPool, provider, ownerSetup, token) : undefined;
+    router.use(createHarness(identity, provider, createManagedLogin(identity), bootstrap));
+  }
+  const server = createServer(createApp({ router, log }));
   let stage = 'database';
   let stopping = false;
 
@@ -70,7 +86,7 @@ function run(config) {
         log({ level: 'error', event: 'http_shutdown_failed' });
       } finally {
         try {
-          await pool.end();
+          await Promise.all([pool.end(), ownerPool?.end()]);
         } catch {
           process.exitCode = 1;
           log({ level: 'error', event: 'database_shutdown_failed' });
@@ -103,15 +119,21 @@ function run(config) {
 }
 
 function main() {
-  let config;
+  let options;
   try {
-    config = loadConfig();
+    const config = loadConfig();
+    const identity = identityConfig(process.env, config);
+    const ownerSetup = process.argv[2] === '--bootstrap-owner'
+      ? bootstrapConfig(process.env, config.nodeEnv)
+      : undefined;
+    if (ownerSetup && !identity) throw new Error('Owner setup requires configured Cognito');
+    options = [config, identity, ownerSetup];
   } catch (error) {
     writeLog({ level: 'error', event: 'startup_failed', stage: 'configuration', message: error.message });
     process.exitCode = 1;
     return;
   }
-  run(config);
+  run(...options);
 }
 
 main();

@@ -3,8 +3,10 @@ const { hasExpectedSchema } = require('../db/readiness');
 const { registerLookupRoutes } = require('../modules/lookups/routes');
 const { readOnlyRoute } = require('./read-only');
 const { databaseUnavailable, withDatabaseResponse } = require('./database-response');
+const { registerMeRoute } = require('../modules/identity/me');
+const { registerClientRoutes } = require('../modules/identity/client-routes');
 
-function createApiRouter(pool) {
+function createApiRouter(pool, provider, operationKey) {
   const router = express.Router({ strict: true, caseSensitive: true });
 
   readOnlyRoute(router, '/health', (_req, res) => res.json({ status: 'ok' }));
@@ -13,6 +15,10 @@ function createApiRouter(pool) {
     res.json({ status: 'ready' });
   }));
   registerLookupRoutes(router, pool);
+  if (provider) {
+    registerMeRoute(router, pool, provider);
+    registerClientRoutes(router, pool, provider, operationKey);
+  }
 
   return router;
 }

@@ -2,11 +2,16 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { randomBytes, randomUUID } = require('node:crypto');
 const { readFileSync } = require('node:fs');
+const { createServer } = require('node:http');
+const { once } = require('node:events');
 const { Pool } = require('pg');
+const { createApp } = require('../../src/app');
+const { createApiRouter } = require('../../src/routes/api');
 const { authenticate, invalid } = require('../../src/modules/identity/access');
 const { readClient } = require('../../src/modules/identity/clients');
 const { invitationDigest, resendInvitation, revokeInvitation } = require('../../src/modules/identity/invitations');
 const { createProvisioner } = require('../../src/modules/identity/provisioning');
+const { bootstrapOwner } = require('../../src/modules/identity/bootstrap');
 
 const fixture = n => '00000000-0000-0000-0000-' + n.toString(16).padStart(12, '0');
 
@@ -32,6 +37,101 @@ async function recoverAfterRestart(pool) {
   const provision = createProvisioner({ pool, provider, mail, operationKey: Buffer.from(key, 'hex') });
   const result = await provision(identity, request);
   process.stdout.write(JSON.stringify({ result, messages, searches }));
+}
+
+async function verifyClientRegistration(pool, provider) {
+  let auditFailure = false;
+  const registrationPool = {
+    query: pool.query.bind(pool),
+    async connect() {
+      const db = await pool.connect();
+      return {
+        query(statement, values) {
+          if (auditFailure && statement.includes('INSERT INTO portal.audit_event')) return db.query('SELECT 1/0');
+          return db.query(statement, values);
+        },
+        release: db.release.bind(db),
+      };
+    },
+  };
+  const operationKey = randomBytes(32);
+  const server = createServer(createApp({ router: createApiRouter(registrationPool, provider, operationKey) }))
+    .listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    const endpoint = 'http://127.0.0.1:' + server.address().port + '/api/v1/clients';
+    const details = { full_name: ' Fictional Client ', contact_phone: '+44 (20) 7946 0958' };
+    const key = randomUUID();
+    const post = (token, input, requestKey = key) => fetch(endpoint, {
+      method: 'POST', body: JSON.stringify(input), headers: {
+        'Content-Type': 'application/json', 'Idempotency-Key': requestKey,
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      },
+    });
+    const get = (token, id) => fetch(endpoint + '/' + id, { headers: { Authorization: 'Bearer ' + token } });
+    assert.equal((await post(null, details)).status, 401);
+    assert.equal((await post('active-client', details)).status, 403);
+    assert.equal((await post('owner-one', { ...details, account_id: fixture(1) })).status, 400);
+    assert.equal((await post('owner-one', { ...details, contact_phone: '020 7946 0958' })).status, 400);
+    assert.equal((await post('owner-one', { ...details, contact_email: 'bad-email' })).status, 400);
+    assert.equal((await post('owner-one', details, 'invalid-key')).status, 400);
+
+    const owner = await post('owner-one', details);
+    assert.equal(owner.status, 201);
+    const first = await owner.json();
+    assert.equal(owner.headers.get('location'), '/api/v1/clients/' + first.client_id);
+    assert.equal(first.full_name, 'Fictional Client');
+    assert.equal(first.contact_phone, '+442079460958');
+    assert.equal(first.contact_email, null);
+    assert.equal(first.has_login, false);
+    assert.match(first.client_reference, /^CL-[A-F0-9]{12}$/);
+    assert.equal((await post('owner-one', { ...details, full_name: 'Different Name' })).status, 409);
+
+    const withEmail = { ...details, contact_email: ' PERSON@EXAMPLE.TEST ', preferred_language: ' en ' };
+    const concurrent = await Promise.all([post('registrar-one', withEmail), post('registrar-one', withEmail)]);
+    assert.ok(concurrent.every(response => response.status === 201));
+    const [second, replayed] = await Promise.all(concurrent.map(response => response.json()));
+    assert.deepEqual(replayed, second);
+    assert.equal(second.contact_email, 'person@example.test');
+    assert.equal(second.preferred_language, 'en');
+    assert.notEqual(first.client_reference, second.client_reference);
+    assert.notEqual(first.client_id, second.client_id);
+    assert.equal((await get('owner-one', second.client_id)).status, 200);
+    assert.equal((await get('registrar-one', second.client_id)).status, 200);
+    assert.equal((await get('registrar-two', second.client_id)).status, 404);
+    const ownRecord = await get('active-client', 'me');
+    assert.equal(ownRecord.status, 200);
+    assert.equal((await ownRecord.json()).client_id, fixture(13));
+    assert.equal((await get('registrar-one', 'me')).status, 403);
+    assert.equal((await get('active-client', 'me?client_id=' + second.client_id)).status, 400);
+    assert.equal((await get('active-client', fixture(13))).status, 200);
+    assert.equal((await get('active-client', second.client_id)).status, 404);
+
+    const registrations = async () => (await pool.query(`
+      SELECT (SELECT count(*)::int FROM portal.client_registration_request) AS requests,
+             (SELECT count(*)::int FROM portal.client WHERE full_name = 'Fictional Client') AS clients,
+             (SELECT count(*)::int FROM portal.audit_event WHERE action = 'client.registered') AS audits
+    `)).rows[0];
+    assert.deepEqual(await registrations(), { requests: 2, clients: 2, audits: 2 });
+    const { rows: [stored] } = await pool.query(
+      `SELECT c.account_id, c.registered_by_account_id, e.actor_account_id, e.change_detail
+       FROM portal.client c JOIN portal.audit_event e ON e.target_key = c.client_id::text
+       WHERE c.client_id = $1 AND e.action = 'client.registered'`, [second.client_id]);
+    assert.deepEqual(stored, { account_id: null, registered_by_account_id: fixture(2), actor_account_id: fixture(2),
+      change_detail: null });
+
+    const failedKey = randomUUID();
+    auditFailure = true;
+    assert.equal((await post('owner-one', details, failedKey)).status, 500);
+    assert.deepEqual(await registrations(), { requests: 2, clients: 2, audits: 2 });
+    auditFailure = false;
+    assert.equal((await post('owner-one', details, failedKey)).status, 201);
+    assert.deepEqual(await registrations(), { requests: 3, clients: 3, audits: 3 });
+    await assert.rejects(pool.query('DELETE FROM portal.client_registration_request WHERE false'), { code: '42501' });
+    console.log('Verified client registration, concurrent replay, staff scope and rollback after audit failure');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
 }
 
 async function verify(pool) {
@@ -85,6 +185,8 @@ async function verify(pool) {
   await assert.rejects(authenticate(pool, provider, 'Bearer registrar-two'), { status: 403 });
   await assert.rejects(readClient(pool, other, fixture(14)), { status: 403 });
   await pool.query("UPDATE portal.account SET access_state='enabled' WHERE account_id=$1", [fixture(3)]);
+
+  await verifyClientRegistration(pool, provider);
 
   const request = { clientId: fixture(12), email: ' Test-client@Example.test ', requestKey: randomUUID() };
   const staff = { requestKey: randomUUID(), email: 'staff@example.test', displayName: 'New Staff' };
@@ -190,9 +292,49 @@ async function verify(pool) {
   console.log('Verified identity access, invitation scope, lost-response recovery, proof and runtime grants');
 }
 
+async function verifyOwnerBootstrap() {
+  const operator = new Pool({ connectionString: process.env.IDENTITY_OWNER_TEST_DATABASE_URL,
+    connectionTimeoutMillis: 3000, statement_timeout: 5000 });
+  try {
+    const { rows: [session] } = await operator.query(
+      `SELECT current_user AS login, current_database() AS database,
+              current_setting('portal.verifier_container', true) AS marker`);
+    assert.deepEqual(session, { login: 'portal_dev_owner', database: 'portal_dev',
+      marker: process.env.IDENTITY_TEST_CONTAINER });
+    const provider = {
+      async verifyAccessToken(sub) { return { sub }; },
+      async getUser(sub) { return { sub, emailVerified: true }; },
+      async hasTotp(sub) { return sub !== 'missing-totp'; },
+    };
+    const settings = { subject: 'bootstrap-owner', name: 'Fictional owner' };
+    await assert.rejects(bootstrapOwner(operator, provider, settings, 'other-subject'), { status: 403 });
+    await assert.rejects(bootstrapOwner(operator, provider, { ...settings, subject: 'missing-totp' }, 'missing-totp'),
+      { status: 403 });
+    const results = await Promise.all([
+      bootstrapOwner(operator, provider, settings, settings.subject),
+      bootstrapOwner(operator, provider, settings, settings.subject),
+    ]);
+    assert.equal(results[0].accountId, results[1].accountId);
+    assert.equal(results.filter(result => result.created).length, 1);
+    await assert.rejects(bootstrapOwner(operator, provider, { ...settings, subject: 'other-subject' }, 'other-subject'),
+      { status: 409 });
+    const { rows: [counts] } = await operator.query(
+      `SELECT (SELECT count(*)::int FROM portal.account WHERE role='owner' AND activated_at IS NOT NULL) AS owners,
+              (SELECT count(*)::int FROM portal.audit_event WHERE action='account.bootstrap') AS events`);
+    assert.deepEqual(counts, { owners: 1, events: 1 });
+    console.log('Verified one active owner, one audit entry and safe concurrent retries');
+  } finally {
+    await operator.end();
+  }
+}
+
 const pool = new Pool({ connectionString: process.env.IDENTITY_TEST_DATABASE_URL,
   connectionTimeoutMillis: 3000, statement_timeout: 5000 });
-checkTarget(pool).then(() => process.argv[2] === '--recover' ? recoverAfterRestart(pool) : verify(pool)).catch(error => {
+checkTarget(pool).then(async () => {
+  if (process.argv[2] === '--recover') return recoverAfterRestart(pool);
+  await verify(pool);
+  await verifyOwnerBootstrap();
+}).catch(error => {
   console.error(error);
   process.exitCode = 1;
 }).finally(() => pool.end());
