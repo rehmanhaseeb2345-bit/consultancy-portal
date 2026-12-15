@@ -266,6 +266,8 @@ async function verify(pool) {
   for (const sql of [
     'UPDATE portal.account SET role = role WHERE false',
     'UPDATE portal.account SET auth_subject = auth_subject WHERE false',
+    "UPDATE portal.account SET access_state='disabled' WHERE role='owner'",
+    'SELECT * FROM portal.owner_recovery',
     'UPDATE portal.client SET client_reference = client_reference WHERE false',
     'UPDATE portal.account_invitation SET proof_digest = NULL WHERE false',
     'UPDATE portal.identity_operation SET request_fingerprint = request_fingerprint WHERE false',
@@ -326,6 +328,7 @@ async function verifyOwnerBootstrap() {
               (SELECT count(*)::int FROM portal.audit_event WHERE action='account.bootstrap') AS events`);
     assert.deepEqual(counts, { owners: 1, events: 1 });
     console.log('Verified one active owner, one audit entry and safe concurrent retries');
+    await require('./owner-recovery.cjs').verifyOwnerRecovery(operator);
   } finally {
     await operator.end();
   }

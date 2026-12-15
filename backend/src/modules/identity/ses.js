@@ -17,6 +17,16 @@ function createSesMailer({ region, from, inviteBaseUrl, allowedRecipients },
   }
   return {
     checkRecipient,
+    async sendRecoveryProof(email, code) {
+      await client.send(new SendEmailCommand({
+        FromEmailAddress: sendFrom,
+        Destination: { ToAddresses: [checkRecipient(email)] },
+        Content: { Simple: {
+          Subject: { Data: 'Portal owner recovery verification' },
+          Body: { Text: { Data: 'Enter this code only in the local recovery window. It expires in five minutes.\n\n' + code } },
+        } },
+      }), { abortSignal: AbortSignal.timeout(4000) });
+    },
     async sendActivation({ email, invitationId, secret }) {
       const recipient = checkRecipient(email);
       const url = new URL(base);

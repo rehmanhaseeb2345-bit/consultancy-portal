@@ -1,10 +1,12 @@
 const expectedMigrations = ['0001_baseline.cjs', '0002_identity.cjs', '0003_client_registration.cjs',
-  '0004_invitation_delivery.cjs', '0005_restore_evidence.cjs', '0006_session_cutoff.cjs'];
+  '0004_invitation_delivery.cjs', '0005_restore_evidence.cjs', '0006_session_cutoff.cjs', '0007_owner_recovery.cjs'];
 
 async function hasExpectedSchema(pool) {
   const { rows: [row] } = await pool.query(
     // The zero-row subqueries check name resolution and permissions without reading private data.
     `SELECT array_agg(name::text ORDER BY name) AS migrations,
+            EXISTS (SELECT FROM pg_trigger WHERE tgrelid='portal.account'::regclass
+                    AND tgname='protect_owner' AND tgenabled IN ('O','A')) AS owner_guard,
             (SELECT ROW(country_id, country_name, retired_at)
              FROM portal.destination_country LIMIT 0) AS country_columns,
             (SELECT ROW(account_id, auth_subject, display_name, role, access_state, activated_at, reauth_after)
@@ -29,7 +31,7 @@ async function hasExpectedSchema(pool) {
              FROM portal.client_registration_request LIMIT 0) AS client_request_columns
      FROM public.knex_migrations`,
   );
-  return Array.isArray(row.migrations) &&
+  return row.owner_guard === true && Array.isArray(row.migrations) &&
     row.migrations.length === expectedMigrations.length &&
     expectedMigrations.every((name, index) => row.migrations[index] === name);
 }

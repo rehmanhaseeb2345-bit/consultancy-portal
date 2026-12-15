@@ -175,6 +175,19 @@ test('SES adapter limits recipients and puts invitation proof in a fragment', as
   assert.equal(new URLSearchParams(link.hash.slice(1)).get('secret'), 'example-proof');
 });
 
+test('recovery mail uses only the configured development inbox and a separate message', async () => {
+  const requests = [];
+  const mail = createSesMailer({ region: 'eu-north-1', from: 'from@example.test',
+    inviteBaseUrl: 'http://127.0.0.1:3000/auth/activate', allowedRecipients: ['owner@example.test'] },
+  { async send(command) { requests.push(command.input); } });
+  await assert.rejects(mail.sendRecoveryProof('different@example.test', 'example'), { status: 403 });
+  await mail.sendRecoveryProof('owner@example.test', 'fictional-code');
+  assert.equal(requests.length, 1);
+  assert.deepEqual(requests[0].Destination.ToAddresses, ['owner@example.test']);
+  assert.match(requests[0].Content.Simple.Body.Text.Data, /fictional-code/);
+  assert.doesNotMatch(requests[0].Content.Simple.Body.Text.Data, /http/);
+});
+
 test('the browser harness reaches the bearer-only account route without exposing tokens', async t => {
   let accountState = 'enabled';
   const pool = { async query(statement) {
@@ -250,6 +263,9 @@ test('the browser harness reaches the bearer-only account route without exposing
   assert.equal(me.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await me.json(), { account_id: 'first', role: 'owner', display_name: 'Test Owner', client_id: null });
   assert.equal((await request('/auth/bootstrap', { method: 'POST', headers })).status, 404);
+  for (const endpoint of ['mailbox', 'prove']) {
+    assert.equal((await request('/auth/' + endpoint, { method: 'POST', headers })).status, 404);
+  }
   assert.equal((await request('/auth/sign-out', { method: 'POST', headers })).headers.get('location'), config.domain + '/logout');
   assert.equal(revoked, true);
   assert.equal((await request('/auth/me', { headers })).status, 401);

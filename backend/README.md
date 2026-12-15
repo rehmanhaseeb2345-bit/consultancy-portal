@@ -21,7 +21,7 @@ The country response contains Testland A and Testland B with their IDs. For live
 
 ## Verify the backend
 
-Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The verifier starts and removes a separate test container. It checks the original schema at `0001`, then compares a populated upgrade with a fresh database at `0006`. [Phase 00 verification record](docs/00.7-verification.md)
+Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The verifier starts and removes a separate test container. It checks the original schema at `0001`, then compares a populated upgrade with a fresh database at `0007`. [Phase 00 verification record](docs/00.7-verification.md)
 
 `npm run db:local` is the normal way to apply pending migrations and seed local data. To migrate an already provisioned database on its own, use the migration owner credential with `npm run db:migrate`. [Migration instructions](docs/00.2.3-baseline.md)
 
@@ -82,6 +82,10 @@ Open `/auth` and select **Forgot your password?** to continue to the Cognito log
 Use **Sign out on all devices** to clear local sessions, record a sign-in cutoff and request global sign-out. If the portal cannot confirm the result, follow the link to clear the Cognito browser session. Sign in again if prompted after logout or restoration.
 
 For a restored pending account, use `POST /api/v1/invitations/:id/reissue` with the most recent revoked invitation ID. See [session and invitation checks](docs/01.7-access-and-recovery.md#batch-2) for requirements.
+
+## Sole-owner recovery (01.7, Batch 3)
+
+The usual portal has no owner reset or replacement endpoint. Run `npm run db:verify` for isolated fictional rehearsals. For an actual incident, the designated recovery custodian must follow the [operator procedure](docs/01.7-access-and-recovery.md#batch-3). Starting recovery suspends an existing owner. First-time owner setup remains separate.
 
 ## Project files
 

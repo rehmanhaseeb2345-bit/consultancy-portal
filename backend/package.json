@@ -4,6 +4,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env.app src/server.js",
     "dev": "node --watch --env-file-if-exists=.env.app src/server.js",
+    "identity:recover-owner": "node --env-file=.env.app --env-file=.env.owner --env-file=.env.recovery src/recover-owner.js",
     "identity:bootstrap-owner": "node --env-file=.env.app --env-file=.env.owner src/server.js --bootstrap-owner",
     "test": "node --test tests/unit/*.test.js",
     "db:local": "node db/local/setup.cjs",
@@ -14,6 +15,7 @@
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "3.1189.0",
     "@aws-sdk/client-sesv2": "3.1189.0",
+    "@aws-sdk/credential-provider-sso": "3.973.32",
     "aws-jwt-verify": "5.2.1",
     "express": "5.3.0",
     "knex": "3.3.0",

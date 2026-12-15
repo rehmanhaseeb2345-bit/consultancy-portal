@@ -143,4 +143,4 @@ async function runAttempt(options, identity, id, workerActorId) {
   }
 }
 
-module.exports = { reconcileAccess, resumeSuspension };
+module.exports = { evidence, reconcileAccess, resumeSuspension };

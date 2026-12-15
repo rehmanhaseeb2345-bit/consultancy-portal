@@ -139,7 +139,7 @@ def check_api(port, sql, database_outage, hold_country_lock, pool_max):
 def schema_drifts(sql):
     scenarios = []
     for migration in ("0001_baseline.cjs", "0002_identity.cjs", "0003_client_registration.cjs", "0004_invitation_delivery.cjs", "0005_restore_evidence.cjs",
-                      "0006_session_cutoff.cjs"):
+                      "0006_session_cutoff.cjs", "0007_owner_recovery.cjs"):
         row = sql(f"""SELECT row_to_json(m) FROM public.knex_migrations m
                       WHERE name = '{migration}'""")
         assert row
@@ -157,6 +157,9 @@ def schema_drifts(sql):
          "INSERT INTO public.knex_migrations (id,name,batch,migration_time) VALUES "
          "(-1,'0002_identity.cjs',2,now())",
          "DELETE FROM public.knex_migrations WHERE id=-1"),
+        ("owner protection disabled", "schema_version",
+         "ALTER TABLE portal.account DISABLE TRIGGER protect_owner",
+         "ALTER TABLE portal.account ENABLE TRIGGER protect_owner"),
         ("restore evidence grant missing", "database",
          "REVOKE SELECT ON portal.restore_evidence FROM portal_runtime",
          "GRANT SELECT ON portal.restore_evidence TO portal_runtime"),

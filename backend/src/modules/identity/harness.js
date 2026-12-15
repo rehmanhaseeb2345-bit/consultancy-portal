@@ -14,7 +14,7 @@ function page(res, body, status = 200) {
 <title>Portal sign-in test</title><main><h1>Portal sign-in test</h1>${body}</main></html>`);
 }
 
-function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
+function createHarness(config, provider, login, bootstrap, pool, ownerSubject, recovery) {
   const router = express.Router({ strict: true, caseSensitive: true });
   const entries = new Map();
   let loginWindow = 0;
@@ -34,6 +34,10 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
       return page(res, '<p>Open the sign-in page in your regular browser.</p>' +
         `<p><a href="${signInPage.href}" target="_blank" rel="noopener noreferrer">Open sign-in page</a></p>`, 403);
     }
+    if (recovery && !['/auth', '/auth/sign-in', '/auth/callback', '/auth/email-code', '/auth/verify-email',
+      '/auth/mailbox', '/auth/prove'].includes(req.path === '/' ? '/auth' : '/auth' + req.path)) {
+      return errorPage(res, 'Only owner verification is available here.', 404);
+    }
     for (const [id, value] of entries) {
       if (value.expires <= Date.now()) entries.delete(id);
     }
@@ -49,6 +53,16 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
   router.get('/auth', (_req, res) => {
     // Browsers otherwise send Origin: null when submitting these forms.
     res.set('Referrer-Policy', 'same-origin');
+    if (recovery) {
+      if (!res.locals.entry?.token) return page(res, '<h2>Owner verification</h2>' + form('sign-in', 'Sign in with Cognito'));
+      return page(res, '<h2>Verify the owner while access is suspended</h2>' +
+        '<p>For a replacement login, verify the email with Cognito first.</p>' +
+        form('email-code', 'Request Cognito code') +
+        form('verify-email', 'Verify email', '<label>Six-digit code <input name="code" required></label>') +
+        '<p>Then request a separate recovery code and paste it here. Do not share it.</p>' +
+        form('mailbox', 'Send recovery code') +
+        form('prove', 'Confirm recovery', '<label>Recovery code <input name="code" autocomplete="off" required></label>'));
+    }
     if (!res.locals.entry?.token) return page(res, form('sign-in', 'Sign in with Cognito') +
       '<p><a href="/auth/recovery">Forgot your password?</a></p>');
     const entry = res.locals.entry;
@@ -109,6 +123,7 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
     if (++loginAttempts > 20) return errorPage(res, 'Too many sign-in attempts. Wait a minute.', 429);
     let proof;
     if (req.body && Object.keys(req.body).length) {
+      if (recovery) return errorPage(res, 'Use the recovery sign-in page.', 400);
       const { invitation, secret } = req.body;
       if (typeof invitation !== 'string' || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(invitation) ||
           typeof secret !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(secret)) {
@@ -199,6 +214,7 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
       throw new IdentityError(429, 'RATE_LIMITED', 'Wait before trying again');
     }
     if (sending) limit.lastSent = now;
+    if (recovery) return recovery.proofSession(entry.token, false);
     const profile = await liveProfile(provider, 'Bearer ' + entry.token);
     if (profile.sub !== entry.subject) throw denied();
     const { rows: [account] } = await pool.query(
@@ -233,6 +249,20 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
       }
       return res.redirect(303, '/auth');
     }));
+
+  if (recovery) {
+    router.post('/auth/mailbox', sessionAction(async (_req, res, entry) => {
+      await recovery.sendProof(entry.token);
+      res.redirect(303, '/auth');
+    }));
+    router.post('/auth/prove', express.urlencoded({ extended: false, limit: '1kb', parameterLimit: 1 }),
+      sessionAction(async (req, res, entry) => {
+        await recovery.prove(entry.token, req.body?.code);
+        entries.clear();
+        res.clearCookie(cookie, cookieOptions);
+        return page(res, '<p>Verification recorded. Access stays suspended until the operator completes recovery.</p>');
+      }));
+  }
 
   if (bootstrap) {
     router.post('/auth/bootstrap', sessionAction(async (_req, res, entry) => {
