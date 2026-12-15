@@ -1,6 +1,6 @@
 const express = require('express');
 const { randomBytes } = require('node:crypto');
-const { IdentityError, denied } = require('./access');
+const { IdentityError, denied, liveProfile } = require('./access');
 
 const ticket = () => randomBytes(32).toString('base64url');
 const cookie = 'portal_auth_test';
@@ -14,9 +14,10 @@ function page(res, body, status = 200) {
 <title>Portal sign-in test</title><main><h1>Portal sign-in test</h1>${body}</main></html>`);
 }
 
-function createHarness(config, provider, login, bootstrap) {
+function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
   const router = express.Router({ strict: true, caseSensitive: true });
   const entries = new Map();
+  const verificationLimits = new Map();
   const signInPage = new URL('/auth', config.origin);
   const host = signInPage.host;
   const errorPage = (res, message, status) => page(res, `<p>${message}</p><a href="/auth">Back</a>`, status);
@@ -34,6 +35,9 @@ function createHarness(config, provider, login, bootstrap) {
     for (const [id, value] of entries) {
       if (value.expires <= Date.now()) entries.delete(id);
     }
+    for (const [subject, limit] of verificationLimits) {
+      if (limit.until <= Date.now()) verificationLimits.delete(subject);
+    }
     const browser = req.get('Cookie')?.match(/(?:^|;\s*)portal_auth_test=([\w-]{43})(?:;|$)/)?.[1];
     res.locals.browser = browser;
     res.locals.entry = entries.get(browser);
@@ -44,9 +48,14 @@ function createHarness(config, provider, login, bootstrap) {
     // Browsers otherwise send Origin: null when submitting these forms.
     res.set('Referrer-Policy', 'same-origin');
     if (!res.locals.entry?.token) return page(res, form('sign-in', 'Sign in with Cognito'));
-    const ownerButton = bootstrap ? form('bootstrap', 'Set up the first owner') : '';
-    const status = res.locals.entry.proof
-      ? '<p>Signed in. Your invitation is pending activation.</p>'
+    const entry = res.locals.entry;
+    const ownerButton = bootstrap && entry.subject === ownerSubject && !entry.proof ? form('bootstrap', 'Set up the first owner') : '';
+    if (entry.activated) return page(res, '<p>Your account is active.</p>' +
+      '<a href="/auth/me">View my account</a>' + form('sign-out', 'Sign out'));
+    const status = entry.proof
+      ? '<p>Signed in. Your invitation is pending activation.</p>' +
+        '<p>If your email is already verified, you can activate now. Otherwise request a code below first.</p>' +
+        form('redeem', 'Activate my account')
       : '<p>Signed in to the test session.</p><p><a href="/auth/me">Check my portal account</a></p>';
     page(res, status +
       form('email-code', 'Send email verification code') +
@@ -113,7 +122,6 @@ function createHarness(config, provider, login, bootstrap) {
       const id = ticket();
       entries.set(id, {
         proof: entry.proof, token: response.access_token, subject: profile.sub, expires: Date.now() + lifetime,
-        lastCodeAt: 0, codeAttempts: 0,
       });
       res.cookie(cookie, id, { ...cookieOptions, maxAge: lifetime });
       return res.redirect(303, '/auth');
@@ -131,7 +139,8 @@ function createHarness(config, provider, login, bootstrap) {
         return await action(req, res, entry);
       } catch (error) {
         const status = error instanceof IdentityError ? error.status : 503;
-        return errorPage(res, 'The requested check could not be completed.', status);
+        return errorPage(res, status === 429 ? 'Too many attempts. Wait before trying again.' :
+          'The requested check could not be completed. Try again shortly.', status);
       }
     };
   }
@@ -143,23 +152,66 @@ function createHarness(config, provider, login, bootstrap) {
     res.status(result.status).json(await result.json());
   }));
 
-  router.post('/auth/email-code', sessionAction(async (_req, res, entry) => {
-    if (Date.now() - entry.lastCodeAt < 60000) return errorPage(res, 'Wait one minute before sending a new code.', 429);
-    entry.lastCodeAt = Date.now();
-    const profile = await provider.getUser(entry.token);
+  router.post('/auth/redeem', sessionAction(async (_req, res, entry) => {
+    if (!entry.proof) return errorPage(res, 'Open the full link from your invitation email.', 400);
+    const { invitation, secret } = entry.proof;
+    const response = await fetch(config.origin + '/api/v1/invitations/' + invitation + '/redeem', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
+      headers: { Authorization: 'Bearer ' + entry.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret }),
+    });
+    const result = await response.json();
+    if (response.ok && ['activated', 'already_completed'].includes(result.status)) {
+      delete entry.proof;
+      entry.activated = true;
+      return res.redirect(303, '/auth');
+    }
+    const message = result.error?.code === 'EMAIL_UNVERIFIED' ? 'Verify your email first. Go back to request a code.'
+      : response.status === 409 ? 'This link is outside its valid time. Request a new invitation.'
+      : response.status === 429 ? 'Too many attempts. Try again in a minute.'
+      : response.status >= 500 ? 'Activation could not be confirmed. Go back and try again.'
+      : 'Use the latest invitation and sign in with the account that received it.';
+    return errorPage(res, message, response.status);
+  }));
+
+  async function verificationProfile(entry, sending) {
+    const now = Date.now();
+    const limit = verificationLimits.get(entry.subject) ?? { until: now + 600000, requests: 0, lastSent: 0, attempts: 0 };
+    verificationLimits.set(entry.subject, limit);
+    if (++limit.requests > 15 || (sending ? now - limit.lastSent < 60000 : ++limit.attempts > 5)) {
+      throw new IdentityError(429, 'RATE_LIMITED', 'Wait before trying again');
+    }
+    if (sending) limit.lastSent = now;
+    const profile = await liveProfile(provider, 'Bearer ' + entry.token);
     if (profile.sub !== entry.subject) throw denied();
+    const { rows: [account] } = await pool.query(
+      'SELECT access_state, activated_at FROM portal.account WHERE auth_subject = $1', [entry.subject]);
+    // Only the explicitly configured first owner can verify before a local account exists.
+    if (!account ? !(bootstrap && entry.subject === ownerSubject && !entry.proof)
+      : account.access_state !== 'enabled' || account.activated_at !== null) throw denied();
+    return profile;
+  }
+
+  router.post('/auth/email-code', sessionAction(async (_req, res, entry) => {
+    const profile = await verificationProfile(entry, true);
     if (!profile.emailVerified) await provider.sendEmailCode(entry.token);
-    return page(res, '<p>Check your inbox if the address still needs verification.</p><a href="/auth">Back</a>');
+    return page(res, '<p>' + (profile.emailVerified ? 'Email already verified.' : 'Check your inbox for the code.') +
+      '</p><a href="/auth">Back</a>');
   }));
 
   router.post('/auth/verify-email', express.urlencoded({ extended: false, limit: '1kb', parameterLimit: 2 }),
     sessionAction(async (req, res, entry) => {
-      if (!/^\d{6}$/.test(req.body?.code ?? '')) return errorPage(res, 'Enter the six-digit code.', 400);
-      if (++entry.codeAttempts > 5) return errorPage(res, 'Start a new sign-in to try again.', 429);
-      const profile = await provider.getUser(entry.token);
-      if (profile.sub !== entry.subject) throw denied();
-      if (!profile.emailVerified && !await provider.verifyEmailCode(entry.token, req.body.code)) {
-        return errorPage(res, 'The verification code was not accepted.', 400);
+      const code = req.body?.code;
+      if (typeof code !== 'string' || !/^[0-9]{6}$/.test(code)) return errorPage(res, 'Enter the six-digit code.', 400);
+      const profile = await verificationProfile(entry, false);
+      if (!profile.emailVerified) {
+        if (!await provider.verifyEmailCode(entry.token, code)) {
+          return errorPage(res, 'The verification code was not accepted.', 400);
+        }
+        const current = await provider.getUser(entry.token);
+        if (current.sub !== entry.subject || current.emailVerified !== true) {
+          return errorPage(res, 'Email verification could not be confirmed. Try again.', 403);
+        }
       }
       return res.redirect(303, '/auth');
     }));

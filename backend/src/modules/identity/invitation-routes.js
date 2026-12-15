@@ -1,8 +1,9 @@
 const { sendError } = require('../../middleware/errors');
 const { readOnlyRoute } = require('../../routes/read-only');
-const { badInput, canonicalEmail, denied, missing, requireIdentity } = require('./access');
+const { badInput, canonicalEmail, denied, liveProfile, missing, requireIdentity } = require('./access');
 const { parseJson, withIdentityResponse } = require('./http');
 const { resendInvitation, revokeInvitation, uuid } = require('./invitations');
+const { redeemInvitation } = require('./redemption');
 const { createProvisioner } = require('./provisioning');
 
 function validateFields(body, allowed) {
@@ -33,7 +34,6 @@ async function readOperation(pool, identity, id) {
 
 function registerInvitationRoutes(router, options) {
   const { pool, provider, mail, origin, operationKey } = options;
-  const provision = createProvisioner(options);
   const authenticate = requireIdentity(pool, provider);
   const counts = new Map();
   let resetAt = 0;
@@ -67,6 +67,18 @@ function registerInvitationRoutes(router, options) {
     if (!limit('actor:' + actor.accountId, 30, res)) next();
   }
 
+  router.post('/api/v1/invitations/:id/redeem', guard, parseJson, withIdentityResponse(async (req, res) => {
+    validateFields(req.body, ['secret']);
+    const id = uuid(req.params.id);
+    const { secret } = req.body;
+    if (typeof secret !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(secret)) throw badInput();
+    const profile = await liveProfile(provider, req.get('Authorization'));
+    if (limit('redeemer:' + profile.sub, 20, res) || limit('proof:' + id + ':' + profile.sub, 12, res)) return;
+    res.json(await redeemInvitation(pool, profile, id, secret));
+  }));
+
+  if (!mail) return;
+  const provision = createProvisioner(options);
   const protectedRoute = [guard, authenticate, staff];
   const issue = withIdentityResponse(async (req, res) => {
     const actor = res.locals.identity;

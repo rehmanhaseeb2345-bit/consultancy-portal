@@ -36,13 +36,14 @@ function run(config, identity, ownerSetup) {
       log({ level: 'error', event: 'owner_database_connection_failed' });
     })
     : undefined;
-  const invitations = identity?.mail
-    ? { mail: createSesMailer(identity.mail), origin: identity.origin }
-    : undefined;
+  const invitations = identity && {
+    origin: identity.origin,
+    mail: identity.mail && createSesMailer(identity.mail),
+  };
   const router = createApiRouter(pool, provider, identity?.operationKey, invitations);
   if (provider) {
     const bootstrap = ownerPool ? token => bootstrapOwner(ownerPool, provider, ownerSetup, token) : undefined;
-    router.use(createHarness(identity, provider, createManagedLogin(identity), bootstrap));
+    router.use(createHarness(identity, provider, createManagedLogin(identity), bootstrap, pool, ownerSetup?.subject));
   }
   const server = createServer(createApp({ router, log }));
   let stage = 'database';

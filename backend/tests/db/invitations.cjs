@@ -2,11 +2,13 @@ const assert = require('node:assert/strict');
 const { randomBytes, randomUUID } = require('node:crypto');
 const { once } = require('node:events');
 const { createServer } = require('node:http');
+const { createHarness } = require('../../src/modules/identity/harness');
 const { createApp } = require('../../src/app');
 const { createApiRouter } = require('../../src/routes/api');
 const { denied } = require('../../src/modules/identity/access');
 
 async function verifyInvitations(pool, authentication) {
+  const { invitationDigest } = require('../../src/modules/identity/invitations');
   const users = new Map();
   const messages = [];
   const logs = [];
@@ -17,6 +19,7 @@ async function verifyInvitations(pool, authentication) {
   let welcomes = 0;
   const provider = {
     ...authentication,
+    async getUser(token) { return users.get(token) ?? authentication.getUser(token); },
     async createPending({ email, operationId }) {
       calls++;
       if (email === 'duplicate@example.test') throw Object.assign(new Error(), { name: 'UsernameExistsException' });
@@ -50,7 +53,7 @@ async function verifyInvitations(pool, authentication) {
       return {
         release: db.release.bind(db),
         query(sql, values) {
-          if (failAudit && sql.includes('INSERT INTO portal.audit_event')) return db.query('SELECT 1/0');
+          if (failAudit && (failAudit === true || values?.[1] === failAudit) && sql.includes('INSERT INTO portal.audit_event')) return db.query('SELECT 1/0');
           return db.query(sql, values);
         },
       };
@@ -161,11 +164,122 @@ async function verifyInvitations(pool, authentication) {
     const duplicate = { ...details, email: 'duplicate@example.test' };
     assert.equal((await request(staff, owner, duplicate, randomUUID())).status, 409);
     assert.equal(messages.length, 5);
+    const redeem = (message, token, body = { secret: message.secret }) =>
+      request('/api/v1/invitations/' + message.invitationId + '/redeem', token, body);
+    const login = [...users.values()].find(item => item.email === client.email);
+    const proof = messages[3];
+    const me = '/api/v1/me';
+    assert.equal((await redeem(proof, 'outage')).status, 503);
+    assert.equal((await redeem(proof, 'mismatch')).status, 401);
+    assert.equal((await redeem(proof, login.sub, {})).status, 400);
+    assert.equal((await redeem(proof, login.sub)).data.error.code, 'EMAIL_UNVERIFIED');
+    login.emailVerified = user.emailVerified = true;
+    assert.equal((await request(me, login.sub)).status, 403);
+    assert.equal((await redeem(proof, user.sub)).status, 403);
+    assert.equal((await redeem(messages[0], user.sub)).status, 403);
+    assert.equal((await redeem(messages[2], user.sub)).status, 403);
+    login.email = 'changed@example.test';
+    assert.equal((await redeem(proof, login.sub)).status, 403);
+    login.email = client.email;
+    const wrong = { secret: 'B'.repeat(43) };
+    assert.equal((await redeem(proof, login.sub, wrong)).status, 403);
+    const setState = state => pool.query('UPDATE portal.account SET access_state=$1 WHERE auth_subject=$2',
+      [state, login.sub]);
+    await setState('disabled');
+    assert.equal((await redeem(proof, login.sub)).status, 403);
+    await setState('enabled');
+    const readActivation = async () => (await pool.query(
+      `SELECT a.activated_at IS NOT NULL AS active, i.redeemed_at IS NOT NULL AS redeemed,
+              a.activated_at = i.redeemed_at AS matched,
+              (SELECT count(*)::int FROM portal.audit_event e WHERE e.actor_account_id = a.account_id
+                AND e.action IN ('invitation.redeemed', 'account.activated')) AS events
+       FROM portal.account a JOIN portal.account_invitation i ON a.account_id=i.invitee_account_id
+       WHERE i.invitation_id=$1`, [proof.invitationId])).rows[0];
+    failAudit = 'account.activated';
+    assert.equal((await redeem(proof, login.sub)).status, 500);
+    assert.deepEqual(await readActivation(), { active: false, redeemed: false, matched: null, events: 0 });
+    failAudit = false;
+    const results = await Promise.all([redeem(proof, login.sub), redeem(proof, login.sub)]);
+    assert.deepEqual(results.map(r => r.data.status).sort(), ['activated', 'already_completed']);
+    assert.equal((await redeem(proof, login.sub)).data.status, 'already_completed');
+    assert.equal((await redeem(proof, login.sub, wrong)).status, 403);
+    assert.deepEqual(await readActivation(), { active: true, redeemed: true, matched: true, events: 2 });
+    assert.equal((await request(me, login.sub)).data.role, 'client');
+    assert.equal((await request('/api/v1/clients/me', login.sub)).data.client_id, registered.data.client_id);
+    assert.equal((await request('/api/v1/clients/' + randomUUID(), login.sub)).status, 404);
+    await setState('disabled');
+    assert.equal((await redeem(proof, login.sub)).status, 403);
+
+    // A new link for the pending employee, first expired and then replaced.
+    async function staffLink(age) {
+      const invitationId = randomUUID();
+      const secret = randomBytes(32).toString('base64url');
+      await pool.query(
+        `INSERT INTO portal.account_invitation
+          (invitation_id, invitee_account_id, issued_by_account_id, issued_at, expires_at, proof_digest)
+         SELECT $1, $2, account_id, now() - $3::interval, now() - $3::interval + interval '24 hours', $4
+         FROM portal.account WHERE auth_subject=$5`,
+        [invitationId, issued.data.account_id, age, invitationDigest(invitationId, user.email, secret), owner]);
+      return { invitationId, secret };
+    }
+    const expired = await staffLink('25 hours');
+    assert.equal((await redeem(expired, user.sub)).status, 409);
+    assert.equal((await request('/api/v1/invitations/' + expired.invitationId + '/revoke', owner, {})).status, 200);
+    const employeeLink = await staffLink('0 hours');
+    await verifyBrowserActivation(router, base, pool, provider, user, employeeLink);
+    assert.equal((await redeem(employeeLink, user.sub)).data.status, 'already_completed');
+    assert.equal((await request(me, user.sub)).data.role, 'employee');
+    assert.ok(!JSON.stringify(logs).includes(proof.secret));
+    console.log('Verified activation for employee and client, expiry, rollback, concurrent replay and access checks');
     assert.doesNotMatch(JSON.stringify(logs), /@example|Bearer|secret|proof_digest/);
     console.log('Verified staff and client invitation HTTP permissions, concurrent retries, recovery and email failure');
   } finally {
     await new Promise(resolve => server.close(resolve));
   }
+}
+
+async function verifyBrowserActivation(router, base, pool, provider, user, link) {
+  let sent = 0;
+  user.emailVerified = false;
+  const sessionProvider = {
+    ...provider,
+    async verifyAccessToken(token) { return { sub: token, exp: Date.now() / 1000 + 300 }; },
+    async sendEmailCode(token) { assert.equal(token, user.sub); sent++; },
+    async verifyEmailCode(token, code) {
+      assert.equal(token, user.sub);
+      if (code === '123456') user.emailVerified = true;
+      return code !== '000000';
+    },
+  };
+  router.use(createHarness({ origin: base, domain: 'https://login.example.test' }, sessionProvider, {
+    async begin() { return { url: 'https://login.example.test/' }; },
+    async exchange() { return { access_token: user.sub, claims: () => ({ sub: user.sub }) }; },
+  }, undefined, pool));
+  const headers = { Origin: base };
+  const get = path => fetch(base + path, { headers, redirect: 'manual' });
+  const post = (action, data = {}) => fetch(base + '/auth/' + action, {
+    method: 'POST', headers, redirect: 'manual', body: new URLSearchParams(data),
+  });
+  const start = await post('sign-in', { invitation: link.invitationId, secret: link.secret });
+  headers.Cookie = start.headers.getSetCookie().at(-1).split(';')[0];
+  const callback = await get('/auth/callback?code=test');
+  headers.Cookie = callback.headers.getSetCookie().at(-1).split(';')[0];
+  const page = await (await get('/auth')).text();
+  assert.match(page, /Activate my account/);
+  assert.ok(!page.includes(link.secret));
+  assert.equal((await post('redeem')).status, 403);
+  assert.equal((await post('email-code')).status, 200);
+  assert.equal((await post('email-code')).status, 429);
+  assert.equal(sent, 1);
+  assert.equal((await post('verify-email', { code: '000000' })).status, 400);
+  assert.equal((await post('verify-email', { code: '111111' })).status, 403);
+  assert.equal((await post('verify-email', { code: '123456' })).status, 303);
+  assert.equal((await post('redeem')).status, 303);
+  assert.match(await (await get('/auth')).text(), /Your account is active/);
+  assert.equal((await post('redeem')).status, 400);
+  assert.equal((await post('verify-email', { code: '123456' })).status, 403);
+  assert.equal((await get('/auth/me')).status, 200);
+  console.log('Verified local sign-in forms, verification limits, live email recheck and proof removal');
 }
 
 module.exports = { verifyInvitations };

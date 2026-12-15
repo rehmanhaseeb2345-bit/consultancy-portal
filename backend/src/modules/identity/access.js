@@ -24,7 +24,7 @@ function canonicalEmail(value) {
   return email;
 }
 
-async function authenticate(pool, provider, authorization, pending = false) {
+async function liveProfile(provider, authorization) {
   const match = /^Bearer ([^\s,]+)$/i.exec(authorization ?? '');
   if (!match) throw invalid();
   let claims;
@@ -38,10 +38,15 @@ async function authenticate(pool, provider, authorization, pending = false) {
     throw unavailable();
   }
   if (identity?.sub !== claims.sub) throw invalid();
+  return identity;
+}
+
+async function authenticate(pool, provider, authorization, pending = false) {
+  const identity = await liveProfile(provider, authorization);
 
   const { rows: [account] } = await pool.query(
     `SELECT account_id, auth_subject, role, access_state, activated_at
-     FROM portal.account WHERE auth_subject = $1`, [claims.sub]);
+     FROM portal.account WHERE auth_subject = $1`, [identity.sub]);
   if (!account || account.access_state !== 'enabled' ||
       pending !== (account.activated_at === null) || (!pending && identity.emailVerified !== true)) {
     throw denied();
@@ -85,6 +90,6 @@ function requireClientRegistrar(actor, client) {
 }
 
 module.exports = {
-  IdentityError, authenticate, requireIdentity, lockActiveActor, requireClientRegistrar,
+  IdentityError, liveProfile, authenticate, requireIdentity, lockActiveActor, requireClientRegistrar,
   canonicalEmail, badInput, invalid, denied, missing, conflict, unavailable,
 };

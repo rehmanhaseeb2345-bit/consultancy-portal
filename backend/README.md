@@ -53,9 +53,21 @@ Use an active staff bearer token. Browser requests must use the configured porta
 
 Creation returns 201 when the account and invitation are saved. Access remains pending. A 202 means the operation is pending or needs review. Investigate `review_required` before any further action. Never automatically link an existing login by email. Delivery marked `accepted` means the mail service accepted the request. Check the inbox separately. An uncertain send stays `unknown`.
 
-Configure `SES_REGION`, `IDENTITY_FROM_EMAIL` and `INVITE_BASE_URL` as shown in `.env.example`. Set `INVITE_ALLOWED_RECIPIENTS` to a comma-separated list of controlled test addresses. It defaults to the sender. Request limits are per server process and reset every minute. Links expire after 24 hours. Open the complete link on the computer running the portal. The local page removes the secret from the address bar and carries it through sign-in. Redemption belongs to 01.6.
+Configure `SES_REGION`, `IDENTITY_FROM_EMAIL` and `INVITE_BASE_URL` as shown in `.env.example`. Set `INVITE_ALLOWED_RECIPIENTS` to a comma-separated list of controlled test addresses. It defaults to the sender. Request limits are per server process and reset every minute. Links expire after 24 hours. Open the complete link on the computer running the portal. The local page removes the secret from the address bar and carries it through sign-in.
 
 The automated tests use simulated AWS responses. For a live check, use an active authorised account and a separate unused, verified and allowed inbox. Confirm receipt of both the Cognito welcome and the portal link. Keep passwords and complete invitation links private.
+
+## Account activation (01.6)
+
+1. Open the latest invitation link in a regular browser. Complete Cognito sign-in, including password setup and the authenticator prompt when requested.
+2. If needed, use **Send email verification code**, return to the form and enter the six digits from the email. The portal checks that Cognito now reports a verified email. A pending user can request one code per minute and try five codes in ten minutes per server process.
+3. Choose **Activate my account**, then **View my account**. If the session expires, reopen the original email link. A replaced or expired link requires a current invitation.
+
+The local form calls `POST /api/v1/invitations/:id/redeem` with a bearer token and JSON containing only `secret`. Never include it in a query string. The server matches the signed-in user, verified email and invitation proof, then locks the account and invitation in that order. It checks the database time after waiting for both locks. Activation, redemption and both audit entries commit together. A failed write leaves a valid invitation usable.
+
+HTTP 200 returns `activated` or, for the same enabled account with the same completed proof, `already_completed`. A retry creates no extra audit records. If the result is uncertain, retry the same link. Pending and disabled accounts cannot use normal portal APIs. First-owner setup remains a separate development command.
+
+Run `npm run db:verify` to exercise both roles, the local verification forms, concurrent submissions, failed audit writes and retries against disposable PostgreSQL with simulated Cognito and mail. Live approval also requires a controlled inbox check with the configured AWS firewall in place.
 
 ## Project files
 
