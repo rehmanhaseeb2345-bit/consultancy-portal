@@ -1,6 +1,6 @@
 const { timingSafeEqual } = require('node:crypto');
 const { inTransaction } = require('../../db/transaction');
-const { canonicalEmail, denied, IdentityError } = require('./access');
+const { canonicalEmail, checkSession, denied, IdentityError } = require('./access');
 const { invitationDigest, appendAudit } = require('./invitations');
 
 async function redeemInvitation(pool, profile, id, secret) {
@@ -11,9 +11,10 @@ async function redeemInvitation(pool, profile, id, secret) {
   const result = await inTransaction(pool, async db => {
     // Resend and revoke also lock the account before the invitation.
     const { rows: [account] } = await db.query(
-      `SELECT account_id, activated_at FROM portal.account
+      `SELECT account_id, activated_at, reauth_after FROM portal.account
        WHERE auth_subject = $1 AND access_state = 'enabled' FOR UPDATE`, [profile.sub]);
     if (!account) throw denied();
+    checkSession(account, profile.authTime);
     const { rows: [invite] } = await db.query(
       `SELECT proof_digest, redeemed_at, revoked_at FROM portal.account_invitation
        WHERE invitation_id = $1 AND invitee_account_id = $2 FOR UPDATE`, [id, account.account_id]);
@@ -39,7 +40,7 @@ async function redeemInvitation(pool, profile, id, secret) {
 
   const { rowCount } = await pool.query(
     `SELECT 1 FROM portal.account WHERE auth_subject = $1 AND access_state = 'enabled'
-     AND activated_at IS NOT NULL`, [profile.sub]);
+     AND activated_at IS NOT NULL AND (reauth_after IS NULL OR reauth_after < to_timestamp($2))`, [profile.sub, profile.authTime]);
   if (!rowCount) throw denied();
   return { status: result };
 }

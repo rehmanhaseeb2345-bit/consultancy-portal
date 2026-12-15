@@ -21,7 +21,7 @@ The country response contains Testland A and Testland B with their IDs. For live
 
 ## Verify the backend
 
-Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The verifier starts and removes a separate test container. It checks the original schema at `0001`, then compares a populated upgrade with a fresh database at `0004`. [Phase 00 verification record](docs/00.7-verification.md)
+Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The verifier starts and removes a separate test container. It checks the original schema at `0001`, then compares a populated upgrade with a fresh database at `0006`. [Phase 00 verification record](docs/00.7-verification.md)
 
 `npm run db:local` is the normal way to apply pending migrations and seed local data. To migrate an already provisioned database on its own, use the migration owner credential with `npm run db:migrate`. [Migration instructions](docs/00.2.3-baseline.md)
 
@@ -68,6 +68,20 @@ The local form calls `POST /api/v1/invitations/:id/redeem` with a bearer token a
 HTTP 200 returns `activated` or, for the same enabled account with the same completed proof, `already_completed`. A retry creates no extra audit records. If the result is uncertain, retry the same link. Pending and disabled accounts cannot use normal portal APIs. First-owner setup remains a separate development command.
 
 Run `npm run db:verify` to exercise both roles, the local verification forms, concurrent submissions, failed audit writes and retries against disposable PostgreSQL with simulated Cognito and mail. Live approval also requires a controlled inbox check with the configured AWS firewall in place.
+
+## Account access (01.7, Batch 1)
+
+An active owner can suspend an employee or client with `PATCH /api/v1/accounts/:id/access`. Send JSON `{"access_state":"disabled"}`, a bearer token and a UUID `Idempotency-Key`. Use `enabled` and a new key for a separate restore request. Preserve the original key when retrying the same request. The owner cannot change their own access.
+
+HTTP 200 indicates completion. HTTP 202 means local access is blocked while the request is pending or needs review. Read the returned Location for the current outcome. See [access operations and restore approval](docs/01.7-access-and-recovery.md) before attempting a live restore.
+
+## Sessions and recovery (01.7, Batch 2)
+
+Open `/auth` and select **Forgot your password?** to continue to the Cognito login page. Use its password recovery option. Enter the reset code and password only on Cognito. Resetting a password does not change the portal access state.
+
+Use **Sign out on all devices** to clear local sessions, record a sign-in cutoff and request global sign-out. If the portal cannot confirm the result, follow the link to clear the Cognito browser session. Sign in again if prompted after logout or restoration.
+
+For a restored pending account, use `POST /api/v1/invitations/:id/reissue` with the most recent revoked invitation ID. See [session and invitation checks](docs/01.7-access-and-recovery.md#batch-2) for requirements.
 
 ## Project files
 

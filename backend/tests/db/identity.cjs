@@ -144,7 +144,7 @@ async function verify(pool) {
   const provider = {
     async verifyAccessToken(token) {
       if (token === 'invalid') throw invalid();
-      return { sub: token };
+      return { sub: token, auth_time: Math.ceil(Date.now() / 1000) };
     },
     async getUser(token) {
       if (token === 'outage') throw new Error('Provider outage');
@@ -291,6 +291,7 @@ async function verify(pool) {
   await assert.rejects(insert(randomBytes(32)), { code: '23505', constraint: 'uq_open_invitation' });
 
   await verifyInvitations(pool, provider);
+  await require('./account-access.cjs').verifyAccountAccess(pool, provider, fixture);
   console.log('Verified identity access, invitation scope, lost-response recovery, proof and runtime grants');
 }
 

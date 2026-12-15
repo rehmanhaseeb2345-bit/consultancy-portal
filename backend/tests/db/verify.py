@@ -25,6 +25,8 @@ BASELINE = "0001_baseline.cjs"
 IDENTITY = "0002_identity.cjs"
 REGISTRATION = "0003_client_registration.cjs"
 DELIVERY = "0004_invitation_delivery.cjs"
+EVIDENCE = "0005_restore_evidence.cjs"
+CUTOFF = "0006_session_cutoff.cjs"
 # IDs are positions among the original GAP rows in sql-results.csv.
 DB_RULES = {1: "check_client_account", 9: "check_task_zone", 23: "uq_pending_email_attempt",
             **{i: "check_notification_case" for i in range(13, 18)}}
@@ -221,7 +223,7 @@ def verify(container, admin_password):
     sql("TRUNCATE portal.account, portal.destination_country CASCADE")
     sql((HERE / "identity-upgrade.sql").read_text())
     stable = """
-        SELECT to_jsonb(a) FROM portal.account a ORDER BY account_id;
+        SELECT to_jsonb(a) - 'reauth_after' FROM portal.account a ORDER BY account_id;
         SELECT to_jsonb(c) FROM portal.client c ORDER BY client_id;
         SELECT to_jsonb(e) FROM portal.audit_event e ORDER BY audit_event_id;
         SELECT to_jsonb(i) - 'proof_digest' FROM portal.account_invitation i
@@ -235,9 +237,11 @@ def verify(container, admin_password):
             and sql("SELECT to_jsonb(i) FROM portal.account_invitation i ORDER BY invitation_id") == before,
             "Migration failure changed the baseline or its invitation history")
     sql("DROP TABLE portal.identity_operation")
-    ledger = [BASELINE, IDENTITY, REGISTRATION, DELIVERY]
-    apply("portal_test", [IDENTITY, REGISTRATION, DELIVERY], ledger)
+    ledger = [BASELINE, IDENTITY, REGISTRATION, DELIVERY, EVIDENCE, CUTOFF]
+    apply("portal_test", [IDENTITY, REGISTRATION, DELIVERY, EVIDENCE, CUTOFF], ledger)
     apply("portal_dev", ledger, ledger)
+    require(sql("SELECT count(*) FROM portal.account WHERE reauth_after IS NOT NULL") == "0",
+            "Upgrade changed session eligibility for an existing account")
     require(sql(stable) == unchanged, "Upgrade changed existing identity or terminal history")
     require(sql("""SELECT count(*) FROM portal.account_invitation
                    WHERE invitation_id IN (lab.id(21), lab.id(22))
@@ -279,6 +283,8 @@ def verify(container, admin_password):
     print("Verified owner, fixture and runtime database isolation in both directions")
     check_startup(runtime_url, sql, database_outage, hold_country_lock)
     sql(f"ALTER DATABASE portal_dev SET portal.verifier_container = '{container}'", "portal_dev")
+    sql("INSERT INTO portal.restore_evidence (pool_id,client_id,evidence_id,expires_at) "
+        "VALUES ('fictional-pool','fictional-client',gen_random_uuid(),now()+interval '30 minutes')")
     print(run("node", "tests/db/identity.cjs", env={"PATH": os.environ["PATH"],
                                                    "IDENTITY_TEST_DATABASE_URL": runtime_url,
                                                    "IDENTITY_OWNER_TEST_DATABASE_URL":

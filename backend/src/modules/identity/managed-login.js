@@ -20,6 +20,7 @@ function createManagedLogin(config) {
       const url = oidc.buildAuthorizationUrl(oidcConfig, {
         redirect_uri: config.callbackUrl,
         response_type: 'code',
+        prompt: 'login',
         scope: ['openid', 'email', userScope, config.apiScope].join(' '),
         code_challenge: await oidc.calculatePKCECodeChallenge(verifier),
         code_challenge_method: 'S256',

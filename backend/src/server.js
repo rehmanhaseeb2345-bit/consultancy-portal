@@ -9,6 +9,7 @@ const { createSesMailer } = require('./modules/identity/ses');
 const { createApiRouter } = require('./routes/api');
 const { createCognitoProvider } = require('./modules/identity/cognito');
 const { createManagedLogin } = require('./modules/identity/managed-login');
+const { resumeSuspension } = require('./modules/identity/reconciliation');
 const { createHarness } = require('./modules/identity/harness');
 const { bootstrapConfig, bootstrapOwner } = require('./modules/identity/bootstrap');
 
@@ -37,7 +38,7 @@ function run(config, identity, ownerSetup) {
     })
     : undefined;
   const invitations = identity && {
-    origin: identity.origin,
+    origin: identity.origin, userPoolId: identity.userPoolId, clientId: identity.clientId,
     mail: identity.mail && createSesMailer(identity.mail),
   };
   const router = createApiRouter(pool, provider, identity?.operationKey, invitations);
@@ -48,6 +49,18 @@ function run(config, identity, ownerSetup) {
   const server = createServer(createApp({ router, log }));
   let stage = 'database';
   let stopping = false;
+  let retryTimer;
+  async function retrySuspension() {
+    if (stopping) return;
+    try {
+      const result = await resumeSuspension({ pool, provider, operationKey: identity.operationKey, ...invitations });
+      if (result) log({ level: 'info', event: 'suspension_retry', outcome: result.status });
+    } catch {
+      log({ level: 'error', event: 'suspension_retry_failed' });
+    } finally {
+      if (!stopping) retryTimer = setTimeout(retrySuspension, 60000).unref();
+    }
+  }
 
   const startup = (async () => {
     if (!(await hasExpectedSchema(pool))) {
@@ -61,6 +74,7 @@ function run(config, identity, ownerSetup) {
     server.listen(config.port, config.host);
     await listening;
     if (!stopping) {
+      if (provider) retryTimer = setTimeout(retrySuspension, 30000).unref();
       log({ level: 'info', event: 'server_listening', host: config.host, port: config.port });
     }
   })();
@@ -68,6 +82,7 @@ function run(config, identity, ownerSetup) {
   function stop(reason, exitCode = 0) {
     if (stopping) return;
     stopping = true;
+    clearTimeout(retryTimer);
     process.exitCode = exitCode;
     log({ level: 'info', event: 'server_stopping', reason });
 

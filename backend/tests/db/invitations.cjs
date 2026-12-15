@@ -244,6 +244,7 @@ async function verifyBrowserActivation(router, base, pool, provider, user, link)
   const sessionProvider = {
     ...provider,
     async verifyAccessToken(token) { return { sub: token, exp: Date.now() / 1000 + 300 }; },
+    async signOut() { throw new Error('simulated outage'); },
     async sendEmailCode(token) { assert.equal(token, user.sub); sent++; },
     async verifyEmailCode(token, code) {
       assert.equal(token, user.sub);
@@ -252,6 +253,7 @@ async function verifyBrowserActivation(router, base, pool, provider, user, link)
     },
   };
   router.use(createHarness({ origin: base, domain: 'https://login.example.test' }, sessionProvider, {
+    logoutUrl() { return 'https://login.example.test/logout'; },
     async begin() { return { url: 'https://login.example.test/' }; },
     async exchange() { return { access_token: user.sub, claims: () => ({ sub: user.sub }) }; },
   }, undefined, pool));
@@ -279,6 +281,23 @@ async function verifyBrowserActivation(router, base, pool, provider, user, link)
   assert.equal((await post('redeem')).status, 400);
   assert.equal((await post('verify-email', { code: '123456' })).status, 403);
   assert.equal((await get('/auth/me')).status, 200);
+  const firstBrowser = headers.Cookie;
+  delete headers.Cookie;
+  const second = await post('sign-in');
+  headers.Cookie = second.headers.getSetCookie().at(-1).split(';')[0];
+  const returned = await get('/auth/callback?code=second');
+  headers.Cookie = returned.headers.getSetCookie().at(-1).split(';')[0];
+  assert.equal((await get('/auth/me')).status, 200);
+  const logout = await post('sign-out');
+  assert.equal(logout.status, 503);
+  assert.match(await logout.text(), /Clear the Cognito browser session/);
+  assert.equal((await get('/auth/me')).status, 401);
+  headers.Cookie = firstBrowser;
+  assert.equal((await get('/auth/me')).status, 401);
+  const { rows: [row] } = await pool.query(
+    'SELECT reauth_after IS NOT NULL AS closed FROM portal.account WHERE auth_subject=$1', [user.sub]);
+  assert.equal(row.closed, true);
+  console.log('Verified all local sessions closed during a provider outage');
   console.log('Verified local sign-in forms, verification limits, live email recheck and proof removal');
 }
 

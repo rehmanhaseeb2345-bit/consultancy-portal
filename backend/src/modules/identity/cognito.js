@@ -1,4 +1,6 @@
 const {
+  AdminDisableUserCommand, AdminEnableUserCommand, AdminUserGlobalSignOutCommand,
+  GetUserPoolSessionConfigurationCommand, GetUserPoolClientSessionConfigurationCommand,
   AdminCreateUserCommand, AdminGetUserCommand, CognitoIdentityProviderClient, GetUserAuthFactorsCommand, GetUserCommand,
   GetUserAttributeVerificationCodeCommand, GlobalSignOutCommand, ListUsersCommand, VerifyUserAttributeCommand,
 } = require('@aws-sdk/client-cognito-identity-provider');
@@ -72,6 +74,23 @@ function createCognitoProvider(config, {
         AccessToken: accessToken, AttributeName: 'email', Code: code,
       }));
       return !result.codeRejected;
+    },
+    async disableUser(subject) {
+      await send(new AdminDisableUserCommand({ UserPoolId: config.userPoolId, Username: subject }));
+    },
+    async enableUser(subject) {
+      await send(new AdminEnableUserCommand({ UserPoolId: config.userPoolId, Username: subject }));
+    },
+    async revokeSessions(subject) {
+      await send(new AdminUserGlobalSignOutCommand({ UserPoolId: config.userPoolId, Username: subject }));
+    },
+    async sessionControlsReady() {
+      const UserPoolId = config.userPoolId;
+      const ClientId = config.clientId;
+      const pool = await send(new GetUserPoolSessionConfigurationCommand({ UserPoolId }));
+      const app = await send(new GetUserPoolClientSessionConfigurationCommand({ UserPoolId, ClientId }));
+      return pool.UserPoolId === UserPoolId && pool.UserSessionTracking === 'ENABLED' &&
+        app.UserPoolId === UserPoolId && app.ClientId === ClientId && app.SSOSession?.MaxValidityMinutes === 0;
     },
     async signOut(accessToken) {
       await sendAsUser(new GlobalSignOutCommand({ AccessToken: accessToken }));

@@ -98,11 +98,30 @@ async function revokeInvitation(pool, identity, id) {
   });
 }
 
-async function resendInvitation(pool, provider, mail, identity, id, { resendWelcome = false, operationKey } = {}) {
+async function checkReplacement(db, identity, invitationId, reissue) {
+  const locked = await lockInvitation(db, identity, invitationId);
+  if (!reissue) {
+    if (locked.invitation.revoked_at) throw conflict();
+    return locked;
+  }
+  // A completed restore permits one fresh invitation. Never reopen the earlier proof.
+  const { rowCount } = await db.query(
+    `SELECT 1 FROM portal.account_invitation old
+     WHERE old.invitation_id=$1 AND old.revoked_at IS NOT NULL
+       AND EXISTS (SELECT 1 FROM portal.identity_operation o WHERE o.account_id=old.invitee_account_id
+         AND o.operation_kind='restore' AND o.state='complete' AND o.created_at >= old.revoked_at)
+       AND NOT EXISTS (SELECT 1 FROM portal.account_invitation newer
+         WHERE newer.invitee_account_id=old.invitee_account_id AND newer.invitation_id<>old.invitation_id
+           AND newer.issued_at >= old.issued_at)`, [invitationId]);
+  if (!rowCount) throw conflict();
+  return locked;
+}
+
+async function resendInvitation(pool, provider, mail, identity, id,
+  { resendWelcome = false, operationKey, reissue = false } = {}) {
   const invitationId = uuid(id);
   const operation = await inTransaction(pool, async db => {
-    const { target, invitation } = await lockInvitation(db, identity, invitationId);
-    if (invitation.revoked_at) throw conflict();
+    const { target } = await checkReplacement(db, identity, invitationId, reissue);
     const { rows: [record] } = await db.query(
       `SELECT operation_id, provider_sub, provider_username, email_fingerprint
        FROM portal.identity_operation
@@ -125,17 +144,20 @@ async function resendInvitation(pool, provider, mail, identity, id, { resendWelc
   const digest = createHmac('sha256', operationKey).update(JSON.stringify(['identity-email-v1', email])).digest();
   if (!digest.equals(operation.email_fingerprint)) throw conflict();
   mail.checkRecipient?.(email);
+  if (reissue && (profile.enabled !== true || !['CONFIRMED', 'FORCE_CHANGE_PASSWORD'].includes(profile.status))) {
+    throw conflict();
+  }
   const welcome = resendWelcome && profile.status === 'FORCE_CHANGE_PASSWORD';
   if (resendWelcome && !welcome && profile.status !== 'CONFIRMED') throw conflict();
 
   const replacement = await inTransaction(pool, async db => {
-    const { actor, target, invitation } = await lockInvitation(db, identity, invitationId);
-    if (target.auth_subject !== operation.provider_sub || invitation.revoked_at) throw conflict();
+    const { actor, target } = await checkReplacement(db, identity, invitationId, reissue);
+    if (target.auth_subject !== operation.provider_sub) throw conflict();
     const { rowCount } = await db.query(
       `SELECT 1 FROM portal.invitation_delivery d JOIN portal.account_invitation i USING (invitation_id)
        WHERE i.invitee_account_id = $1 AND d.welcome_state IN ('requested','review_required')`, [target.account_id]);
     if (rowCount) throw conflict();
-    await revoke(db, actor, invitationId, 'replaced');
+    if (!reissue) await revoke(db, actor, invitationId, 'replaced');
     return insertInvitation(db, actor, target.account_id, email, welcome);
   });
 
@@ -162,5 +184,5 @@ async function resendInvitation(pool, provider, mail, identity, id, { resendWelc
 }
 
 module.exports = {
-  uuid, invitationDigest, appendAudit, insertInvitation, deliverActivation, revokeInvitation, resendInvitation,
+  uuid, invitationDigest, appendAudit, insertInvitation, deliverActivation, revoke, revokeInvitation, resendInvitation,
 };

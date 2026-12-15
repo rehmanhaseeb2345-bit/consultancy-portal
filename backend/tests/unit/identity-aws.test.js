@@ -43,6 +43,7 @@ test('managed sign-in uses a public code flow with fresh state, nonce and PKCE',
   assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
   assert.equal(url.searchParams.get('redirect_uri'), config.callbackUrl);
   assert.equal(url.searchParams.get('response_type'), 'code');
+  assert.equal(url.searchParams.get('prompt'), 'login');
   assert.equal(url.searchParams.get('nonce'), flow.nonce);
   assert.equal(url.searchParams.get('state'), flow.state);
   assert.notEqual(flow.state, next.state);
@@ -135,6 +136,31 @@ test('Cognito invitation creation binds the operation and only an explicit resen
   assert.equal(requests[1].UserAttributes, undefined);
 });
 
+test('account administration uses the bound pool and requires tracked sessions without silent reuse', async () => {
+  const commands = [];
+  let tracking = 'ENABLED';
+  let minutes = 0;
+  const provider = createCognitoProvider(config, { verifier: {}, client: {
+    async send(command) {
+      commands.push([command.constructor.name, command.input]);
+      return { ...command.input, UserSessionTracking: tracking, SSOSession: { MaxValidityMinutes: minutes } };
+    },
+  } });
+  const input = { UserPoolId: config.userPoolId, Username: 'bound-sub' };
+  await provider.disableUser('bound-sub');
+  await provider.revokeSessions('bound-sub');
+  await provider.enableUser('bound-sub');
+  assert.deepEqual(commands, [
+    ['AdminDisableUserCommand', input], ['AdminUserGlobalSignOutCommand', input], ['AdminEnableUserCommand', input],
+  ]);
+  assert.equal(await provider.sessionControlsReady(), true);
+  minutes = 60;
+  assert.equal(await provider.sessionControlsReady(), false);
+  minutes = 0;
+  tracking = 'DISABLED';
+  assert.equal(await provider.sessionControlsReady(), false);
+});
+
 test('SES adapter limits recipients and puts invitation proof in a fragment', async () => {
   let request;
   const mail = createSesMailer({ region: 'ap-south-1', from: 'from@example.test',
@@ -177,7 +203,7 @@ test('the browser harness reaches the bearer-only account route without exposing
       return { access_token: 'keep-private', claims: () => ({ sub: 'test-sub' }) };
     },
     logoutUrl() { return config.domain + '/logout'; },
-  }));
+  }, undefined, pool));
   const cookie = response => response.headers.getSetCookie().at(-1).split(';')[0];
   assert.equal((await request('/api/v1/me')).status, 401);
   for (const state of ['unknown', 'disabled', 'pending']) {
@@ -187,6 +213,10 @@ test('the browser harness reaches the bearer-only account route without exposing
   accountState = 'enabled';
   const formPage = await request('/auth');
   assert.equal(formPage.headers.get('referrer-policy'), 'same-origin');
+  assert.match(await formPage.text(), /auth\/recovery/);
+  const recovery = await (await request('/auth/recovery')).text();
+  assert.match(recovery, /Continue to Cognito/);
+  assert.doesNotMatch(recovery, /<input|type="password"/);
   const direct = await request('/auth/sign-in');
   assert.equal(direct.status, 303);
   assert.equal(direct.headers.get('location'), base + '/auth');

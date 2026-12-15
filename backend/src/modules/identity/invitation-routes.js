@@ -4,6 +4,8 @@ const { badInput, canonicalEmail, denied, liveProfile, missing, requireIdentity 
 const { parseJson, withIdentityResponse } = require('./http');
 const { resendInvitation, revokeInvitation, uuid } = require('./invitations');
 const { redeemInvitation } = require('./redemption');
+const { reserveAccess, accessResult } = require('./account-access');
+const { reconcileAccess } = require('./reconciliation');
 const { createProvisioner } = require('./provisioning');
 
 function validateFields(body, allowed) {
@@ -13,16 +15,19 @@ function validateFields(body, allowed) {
 
 async function readOperation(pool, identity, id) {
   const { rows: [operation] } = await pool.query(
-    `SELECT o.operation_id, o.state, o.account_id, o.invitation_id, o.delivery_state, i.expires_at
+    `SELECT o.operation_id, o.operation_kind, target.access_state, o.state, o.account_id, o.invitation_id, o.delivery_state, i.expires_at
      FROM portal.identity_operation o
      JOIN portal.account a ON a.account_id = $1 AND a.auth_subject = $2
+     LEFT JOIN portal.account target ON target.account_id = o.account_id
      LEFT JOIN portal.account_invitation i ON i.invitation_id = o.invitation_id
-     WHERE o.operation_id = $3 AND o.operation_kind = 'provision'
+     WHERE o.operation_id = $3 AND (o.operation_kind = 'provision' OR (a.role = 'owner' AND o.operation_kind IN ('disable','restore')))
        AND a.access_state = 'enabled' AND a.activated_at IS NOT NULL
+       AND (a.reauth_after IS NULL OR a.reauth_after < to_timestamp($4))
        AND (a.role = 'owner' OR (a.role = 'employee' AND o.actor_account_id = a.account_id AND EXISTS (
          SELECT 1 FROM portal.client c WHERE o.target_key = 'client:' || c.client_id::text
-           AND c.registered_by_account_id = a.account_id)))`, [identity.accountId, identity.subject, uuid(id)]);
+           AND c.registered_by_account_id = a.account_id)))`, [identity.accountId, identity.subject, uuid(id), identity.authTime]);
   if (!operation) throw missing();
+  if (operation.operation_kind !== 'provision') return accessResult(operation);
   if (operation.state !== 'complete') {
     return { operation_id: operation.operation_id, status: operation.state === 'review_required' ? 'review_required' : 'pending' };
   }
@@ -77,9 +82,39 @@ function registerInvitationRoutes(router, options) {
     res.json(await redeemInvitation(pool, profile, id, secret));
   }));
 
+  const protectedRoute = [guard, authenticate, staff];
+  readOnlyRoute(router, '/api/v1/identity-operations/:id', ...protectedRoute, withIdentityResponse(async (req, res) => {
+    res.json(await readOperation(pool, res.locals.identity, req.params.id));
+  }));
+
+  async function respondAccess(res, operationId) {
+    const result = await reconcileAccess(options, res.locals.identity, operationId);
+    res.location('/api/v1/identity-operations/' + operationId)
+      .status(result.status === 'complete' ? 200 : 202).json(result);
+  }
+
+  router.patch('/api/v1/accounts/:id/access', ...protectedRoute, parseJson, withIdentityResponse(async (req, res) => {
+    const actor = res.locals.identity;
+    if (actor.role !== 'owner') throw denied();
+    const id = uuid(req.params.id);
+    const key = uuid(req.get('Idempotency-Key'));
+    validateFields(req.body, ['access_state']);
+    if (!['enabled', 'disabled'].includes(req.body.access_state)) throw badInput();
+    if (limit('access:' + id, 10, res)) return;
+    const operationId = await reserveAccess(options, actor, id, req.body.access_state, key);
+    await respondAccess(res, operationId);
+  }));
+
+  router.post('/api/v1/identity-operations/:id/retry', ...protectedRoute, optionalJson,
+    withIdentityResponse(async (req, res) => {
+      if (res.locals.identity.role !== 'owner') throw denied();
+      validateFields(req.body, []);
+      const id = uuid(req.params.id);
+      if (!limit('retry:' + id, 5, res)) await respondAccess(res, id);
+    }));
+
   if (!mail) return;
   const provision = createProvisioner(options);
-  const protectedRoute = [guard, authenticate, staff];
   const issue = withIdentityResponse(async (req, res) => {
     const actor = res.locals.identity;
     const clientId = req.params.clientId;
@@ -96,9 +131,6 @@ function registerInvitationRoutes(router, options) {
 
   router.post('/api/v1/staff/invitations', ...protectedRoute, parseJson, issue);
   router.post('/api/v1/clients/:clientId/invitations', ...protectedRoute, parseJson, issue);
-  readOnlyRoute(router, '/api/v1/identity-operations/:id', ...protectedRoute, withIdentityResponse(async (req, res) => {
-    res.json(await readOperation(pool, res.locals.identity, req.params.id));
-  }));
 
   function optionalJson(req, res, next) {
     if (req.originalUrl.includes('?')) return sendError(res, 400, 'INVALID_REQUEST', 'Unexpected query string');
@@ -107,15 +139,17 @@ function registerInvitationRoutes(router, options) {
     next();
   }
 
-  router.post('/api/v1/invitations/:id/resend', ...protectedRoute, optionalJson, withIdentityResponse(async (req, res) => {
+  const replaceLink = reissue => withIdentityResponse(async (req, res) => {
     validateFields(req.body, ['resend_welcome']);
     if (req.body.resend_welcome !== undefined && typeof req.body.resend_welcome !== 'boolean') throw badInput();
     const id = uuid(req.params.id);
     if (limit('resend:' + id, 5, res)) return;
     const result = await resendInvitation(pool, provider, mail, res.locals.identity, id,
-      { resendWelcome: req.body.resend_welcome, operationKey });
+      { resendWelcome: req.body.resend_welcome, operationKey, reissue });
     res.status(result.status === 'review_required' ? 202 : 201).json(result);
-  }));
+  });
+  router.post('/api/v1/invitations/:id/resend', ...protectedRoute, optionalJson, replaceLink(false));
+  router.post('/api/v1/invitations/:id/reissue', ...protectedRoute, optionalJson, replaceLink(true));
   router.post('/api/v1/invitations/:id/revoke', ...protectedRoute, optionalJson, withIdentityResponse(async (req, res) => {
     validateFields(req.body, []);
     res.json(await revokeInvitation(pool, res.locals.identity, req.params.id));

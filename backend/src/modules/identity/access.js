@@ -38,25 +38,33 @@ async function liveProfile(provider, authorization) {
     throw unavailable();
   }
   if (identity?.sub !== claims.sub) throw invalid();
-  return identity;
+  // Only the signed authentication time counts. Refreshing a token changes its issue time.
+  const authTime = Number.isSafeInteger(claims.auth_time) && claims.auth_time > 0 ? claims.auth_time : null;
+  return { ...identity, authTime };
 }
 
 async function authenticate(pool, provider, authorization, pending = false) {
   const identity = await liveProfile(provider, authorization);
 
   const { rows: [account] } = await pool.query(
-    `SELECT account_id, auth_subject, role, access_state, activated_at
+    `SELECT account_id, auth_subject, role, access_state, activated_at, reauth_after
      FROM portal.account WHERE auth_subject = $1`, [identity.sub]);
   if (!account || account.access_state !== 'enabled' ||
       pending !== (account.activated_at === null) || (!pending && identity.emailVerified !== true)) {
     throw denied();
   }
+  checkSession(account, identity.authTime);
   return Object.freeze({
+    authTime: identity.authTime,
     accountId: account.account_id,
     subject: account.auth_subject,
     role: account.role,
     emailVerified: identity.emailVerified === true,
   });
+}
+
+function checkSession(account, authTime) {
+  if (account.reauth_after && !(authTime * 1000 > account.reauth_after.getTime())) throw invalid();
 }
 
 function requireIdentity(pool, provider, { pending = false } = {}) {
@@ -74,11 +82,12 @@ function requireIdentity(pool, provider, { pending = false } = {}) {
 
 async function lockActiveActor(db, identity) {
   const { rows: [actor] } = await db.query(
-    `SELECT account_id, role FROM portal.account
+    `SELECT account_id, role, reauth_after FROM portal.account
      WHERE account_id = $1 AND auth_subject = $2
        AND access_state = 'enabled' AND activated_at IS NOT NULL FOR SHARE`,
     [identity.accountId, identity.subject]);
   if (!actor || identity.emailVerified !== true) throw denied();
+  checkSession(actor, identity.authTime);
   return actor;
 }
 
@@ -90,6 +99,6 @@ function requireClientRegistrar(actor, client) {
 }
 
 module.exports = {
-  IdentityError, liveProfile, authenticate, requireIdentity, lockActiveActor, requireClientRegistrar,
+  IdentityError, liveProfile, checkSession, authenticate, requireIdentity, lockActiveActor, requireClientRegistrar,
   canonicalEmail, badInput, invalid, denied, missing, conflict, unavailable,
 };

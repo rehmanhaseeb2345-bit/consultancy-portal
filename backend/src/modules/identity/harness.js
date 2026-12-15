@@ -1,6 +1,6 @@
 const express = require('express');
 const { randomBytes } = require('node:crypto');
-const { IdentityError, denied, liveProfile } = require('./access');
+const { IdentityError, checkSession, denied, liveProfile } = require('./access');
 
 const ticket = () => randomBytes(32).toString('base64url');
 const cookie = 'portal_auth_test';
@@ -17,6 +17,8 @@ function page(res, body, status = 200) {
 function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
   const router = express.Router({ strict: true, caseSensitive: true });
   const entries = new Map();
+  let loginWindow = 0;
+  let loginAttempts = 0;
   const verificationLimits = new Map();
   const signInPage = new URL('/auth', config.origin);
   const host = signInPage.host;
@@ -47,11 +49,12 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
   router.get('/auth', (_req, res) => {
     // Browsers otherwise send Origin: null when submitting these forms.
     res.set('Referrer-Policy', 'same-origin');
-    if (!res.locals.entry?.token) return page(res, form('sign-in', 'Sign in with Cognito'));
+    if (!res.locals.entry?.token) return page(res, form('sign-in', 'Sign in with Cognito') +
+      '<p><a href="/auth/recovery">Forgot your password?</a></p>');
     const entry = res.locals.entry;
     const ownerButton = bootstrap && entry.subject === ownerSubject && !entry.proof ? form('bootstrap', 'Set up the first owner') : '';
     if (entry.activated) return page(res, '<p>Your account is active.</p>' +
-      '<a href="/auth/me">View my account</a>' + form('sign-out', 'Sign out'));
+      '<a href="/auth/me">View my account</a>' + form('sign-out', 'Sign out on all devices'));
     const status = entry.proof
       ? '<p>Signed in. Your invitation is pending activation.</p>' +
         '<p>If your email is already verified, you can activate now. Otherwise request a code below first.</p>' +
@@ -60,7 +63,16 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
     page(res, status +
       form('email-code', 'Send email verification code') +
       form('verify-email', 'Verify email', '<label>Code <input name="code" inputmode="numeric" pattern="[0-9]{6}" required></label>') +
-      ownerButton + form('sign-out', 'Sign out'));
+      ownerButton + form('sign-out', 'Sign out on all devices'));
+  });
+
+  router.get('/auth/recovery', (_req, res) => {
+    res.set('Referrer-Policy', 'same-origin');
+    return page(res, '<h2>Reset your password</h2>' +
+      '<p>Continue to Cognito and choose <strong>Forgot your password?</strong> on the sign-in screen.</p>' +
+      '<p>Use your verified email. Enter the reset code and new password on Cognito only. Then sign in again.</p>' +
+      '<p>If you lost your authenticator, contact the recovery operator. A password reset cannot restore suspended access.</p>' +
+      form('sign-in', 'Continue to Cognito') + '<p><a href="/auth">Back</a></p>');
   });
 
   router.get('/auth/activate', (_req, res) => {
@@ -90,6 +102,11 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
 
   const signInForm = express.urlencoded({ extended: false, limit: '1kb', parameterLimit: 2 });
   router.post('/auth/sign-in', signInForm, async (req, res) => {
+    if (Date.now() >= loginWindow) {
+      loginWindow = Date.now() + 60000;
+      loginAttempts = 0;
+    }
+    if (++loginAttempts > 20) return errorPage(res, 'Too many sign-in attempts. Wait a minute.', 429);
     let proof;
     if (req.body && Object.keys(req.body).length) {
       const { invitation, secret } = req.body;
@@ -185,10 +202,11 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
     const profile = await liveProfile(provider, 'Bearer ' + entry.token);
     if (profile.sub !== entry.subject) throw denied();
     const { rows: [account] } = await pool.query(
-      'SELECT access_state, activated_at FROM portal.account WHERE auth_subject = $1', [entry.subject]);
+      'SELECT access_state, activated_at, reauth_after FROM portal.account WHERE auth_subject = $1', [entry.subject]);
     // Only the explicitly configured first owner can verify before a local account exists.
     if (!account ? !(bootstrap && entry.subject === ownerSubject && !entry.proof)
       : account.access_state !== 'enabled' || account.activated_at !== null) throw denied();
+    if (account) checkSession(account, profile.authTime);
     return profile;
   }
 
@@ -223,19 +241,33 @@ function createHarness(config, provider, login, bootstrap, pool, ownerSubject) {
     }));
   }
 
-  router.post('/auth/sign-out', sessionAction(async (_req, res, entry) => {
-    entries.delete(res.locals.browser);
+  router.post('/auth/sign-out', async (_req, res) => {
+    const { entry, browser } = res.locals;
+    entries.delete(browser);
     res.clearCookie(cookie, cookieOptions);
+    if (!entry?.token) return res.redirect(303, login.logoutUrl());
+    // Clear every local test session for this identity, even during a provider outage.
+    for (const [id, other] of entries) {
+      if (other.subject === entry.subject) entries.delete(id);
+    }
+    let confirmed = true;
+    try {
+      await pool.query('UPDATE portal.account SET reauth_after=clock_timestamp() WHERE auth_subject=$1',
+        [entry.subject]);
+    } catch {
+      confirmed = false;
+    }
     try {
       await provider.signOut(entry.token);
-    } catch (error) {
-      if (!(error instanceof IdentityError) || error.status !== 401) {
-        return page(res, '<p>Local sign-in was cleared. Cognito could not confirm session revocation.</p>' +
-          `<a href="${login.logoutUrl().replaceAll('&', '&amp;')}">Clear the Cognito browser session</a>`, 503);
-      }
+    } catch {
+      confirmed = false;
+    }
+    if (!confirmed) {
+      return page(res, '<p>This local session is closed. Sign-out on all devices could not be confirmed.</p>' +
+        `<a href="${login.logoutUrl().replaceAll('&', '&amp;')}">Clear the Cognito browser session</a>`, 503);
     }
     return res.redirect(303, login.logoutUrl());
-  }));
+  });
   return router;
 }
 
