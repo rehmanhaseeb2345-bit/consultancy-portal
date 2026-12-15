@@ -138,7 +138,7 @@ def check_api(port, sql, database_outage, hold_country_lock, pool_max):
 
 def schema_drifts(sql):
     scenarios = []
-    for migration in ("0001_baseline.cjs", "0002_identity.cjs", "0003_client_registration.cjs"):
+    for migration in ("0001_baseline.cjs", "0002_identity.cjs", "0003_client_registration.cjs", "0004_invitation_delivery.cjs"):
         row = sql(f"""SELECT row_to_json(m) FROM public.knex_migrations m
                       WHERE name = '{migration}'""")
         assert row

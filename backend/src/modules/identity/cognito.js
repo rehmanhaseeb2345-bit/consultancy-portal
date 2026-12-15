@@ -83,6 +83,11 @@ function createCognitoProvider(config, {
       }));
       return { ...fromAttributes(User?.Attributes), username: User?.Username };
     },
+    async resendWelcome(username) {
+      await send(new AdminCreateUserCommand({
+        UserPoolId: config.userPoolId, Username: username, DesiredDeliveryMediums: ['EMAIL'], MessageAction: 'RESEND',
+      }));
+    },
     async findByEmail(email) {
       const Filter = 'email = "' + email.replace(/[\\"]/g, '\\$&') + '"';
       // Two exact matches already make reconciliation ambiguous.
@@ -100,7 +105,8 @@ function createCognitoProvider(config, {
     async getBySubject(subject) {
       try {
         const result = await send(new AdminGetUserCommand({ UserPoolId: config.userPoolId, Username: subject }));
-        return { ...fromAttributes(result.UserAttributes), username: result.Username };
+        return { ...fromAttributes(result.UserAttributes), username: result.Username,
+          status: result.UserStatus, enabled: result.Enabled };
       } catch (error) {
         if (error.name === 'UserNotFoundException') return undefined;
         throw error;

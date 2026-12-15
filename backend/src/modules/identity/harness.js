@@ -45,20 +45,56 @@ function createHarness(config, provider, login, bootstrap) {
     res.set('Referrer-Policy', 'same-origin');
     if (!res.locals.entry?.token) return page(res, form('sign-in', 'Sign in with Cognito'));
     const ownerButton = bootstrap ? form('bootstrap', 'Set up the first owner') : '';
-    page(res, '<p>Signed in to the test session.</p><p><a href="/auth/me">Check my portal account</a></p>' +
+    const status = res.locals.entry.proof
+      ? '<p>Signed in. Your invitation is pending activation.</p>'
+      : '<p>Signed in to the test session.</p><p><a href="/auth/me">Check my portal account</a></p>';
+    page(res, status +
       form('email-code', 'Send email verification code') +
       form('verify-email', 'Verify email', '<label>Code <input name="code" inputmode="numeric" pattern="[0-9]{6}" required></label>') +
       ownerButton + form('sign-out', 'Sign out'));
   });
 
+  router.get('/auth/activate', (_req, res) => {
+    const nonce = ticket();
+    res.set('Referrer-Policy', 'same-origin');
+    res.set('Content-Security-Policy',
+      `default-src 'none'; script-src 'nonce-${nonce}'; form-action 'self' ${config.domain}; base-uri 'none'; frame-ancestors 'none'`);
+    page(res, `<p id="message">Open the full link from your invitation email.</p>
+      <form method="post" action="/auth/sign-in" hidden>
+        <input type="hidden" name="invitation"><input type="hidden" name="secret">
+        <button>Sign in to continue</button>
+      </form>
+      <script nonce="${nonce}">
+        const link = new URLSearchParams(location.hash.slice(1));
+        history.replaceState(null, '', '/auth/activate');
+        if (link.get('invitation') && link.get('secret')) {
+          const form = document.forms[0];
+          form.elements.invitation.value = link.get('invitation');
+          form.elements.secret.value = link.get('secret');
+          form.hidden = false;
+          document.getElementById('message').textContent = 'Sign in with the email address that received this invitation.';
+        }
+      </script>`);
+  });
+
   router.get('/auth/sign-in', (_req, res) => res.redirect(303, signInPage.href));
 
-  router.post('/auth/sign-in', async (_req, res) => {
+  const signInForm = express.urlencoded({ extended: false, limit: '1kb', parameterLimit: 2 });
+  router.post('/auth/sign-in', signInForm, async (req, res) => {
+    let proof;
+    if (req.body && Object.keys(req.body).length) {
+      const { invitation, secret } = req.body;
+      if (typeof invitation !== 'string' || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(invitation) ||
+          typeof secret !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(secret)) {
+        return errorPage(res, 'Open the full link from your invitation email.', 400);
+      }
+      proof = { invitation, secret };
+    }
     if (entries.size >= 64) return errorPage(res, 'Too many sign-in sessions. Try again shortly.', 429);
     const flow = await login.begin();
     entries.delete(res.locals.browser);
     const id = ticket();
-    entries.set(id, { flow, expires: Date.now() + 300000 });
+    entries.set(id, { flow, proof, expires: Date.now() + 300000 });
     res.cookie(cookie, id, { ...cookieOptions, maxAge: 300000 });
     res.redirect(303, flow.url);
   });
@@ -76,7 +112,7 @@ function createHarness(config, provider, login, bootstrap) {
       if (!(lifetime > 0)) throw denied();
       const id = ticket();
       entries.set(id, {
-        token: response.access_token, subject: profile.sub, expires: Date.now() + lifetime,
+        proof: entry.proof, token: response.access_token, subject: profile.sub, expires: Date.now() + lifetime,
         lastCodeAt: 0, codeAttempts: 0,
       });
       res.cookie(cookie, id, { ...cookieOptions, maxAge: lifetime });

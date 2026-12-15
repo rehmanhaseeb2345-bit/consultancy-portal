@@ -1,7 +1,7 @@
 const { createHmac, timingSafeEqual } = require('node:crypto');
 const { setTimeout: wait } = require('node:timers/promises');
 const { inTransaction } = require('../../db/transaction');
-const { badInput, canonicalEmail, conflict, denied, lockActiveActor, requireClientRegistrar } = require('./access');
+const { badInput, canonicalEmail, conflict, denied, lockActiveActor, requireClientRegistrar, unavailable } = require('./access');
 const { uuid, appendAudit, insertInvitation, deliverActivation } = require('./invitations');
 
 async function checkTarget(db, actor, clientId, lock = false) {
@@ -54,13 +54,13 @@ async function reserve(pool, identity, request, key) {
 }
 
 function sameUser(user, email, operationId) {
-  return typeof user?.sub === 'string' && user.sub.length > 0 &&
+  return user?.enabled !== false && typeof user?.sub === 'string' && user.sub.length > 0 &&
     typeof user.username === 'string' && user.username.length > 0 &&
     user.operationId === operationId && typeof user.email === 'string' &&
     user.email.trim().toLowerCase() === email;
 }
 
-async function lookup(provider, request, operation) {
+async function lookup(provider, request) {
   for (const delay of [0, 25, 75]) {
     if (delay) await wait(delay);
     const matches = await provider.findByEmail(request.email);
@@ -86,12 +86,20 @@ async function confirmProvider(pool, provider, request, operation) {
   try {
     result = claimed
       ? { user: await provider.createPending({ email: request.email, operationId }) }
-      : await lookup(provider, request, operation);
+      : await lookup(provider, request);
   } catch (error) {
-    if (claimed && error?.notSent === true) {
+    if (claimed && error.name === 'UsernameExistsException') {
+      await pool.query(
+        `UPDATE portal.identity_operation SET state = 'review_required'
+         WHERE operation_id = $1 AND state = 'in_progress'`, [operationId]);
+      throw conflict();
+    }
+    if (claimed && (error?.notSent === true ||
+        ['CredentialsProviderError', 'AccessDeniedException', 'TooManyRequestsException'].includes(error.name))) {
       await pool.query(
         `UPDATE portal.identity_operation SET state = 'reserved'
          WHERE operation_id = $1 AND state = 'in_progress'`, [operationId]);
+      throw unavailable();
     }
     return;
   }
@@ -131,10 +139,10 @@ async function finish(pool, identity, request, operationId) {
       `INSERT INTO portal.account (auth_subject, display_name, role, access_state)
        VALUES ($1, $2, $3, 'enabled') RETURNING account_id`,
       [operation.provider_sub, request.displayName, request.role]);
-    await appendAudit(db, actor, 'account.provisioned', 'account', accountId);
+    await appendAudit(db, actor, 'account.provisioned', 'account', accountId, { role: request.role });
     if (client) {
       await db.query('UPDATE portal.client SET account_id = $1 WHERE client_id = $2', [accountId, request.clientId]);
-      await appendAudit(db, actor, 'client.linked', 'client', request.clientId);
+      await appendAudit(db, actor, 'client.linked', 'client', request.clientId, { account_id: accountId });
     }
     const invitation = await insertInvitation(db, actor, accountId, request.email);
     await db.query(
@@ -161,6 +169,7 @@ function createProvisioner({ pool, provider, mail, operationKey }) {
       throw badInput();
     }
 
+    mail.checkRecipient?.(request.email);
     const operation = await reserve(pool, identity, request, key);
     if (operation.state === 'reserved' || operation.state === 'in_progress') {
       await confirmProvider(pool, provider, request, operation);
@@ -182,10 +191,7 @@ function createProvisioner({ pool, provider, mail, operationKey }) {
     }
     const result = await finish(pool, identity, request, operation.operation_id);
     if (!result.secret) return result;
-    const delivered = await deliverActivation(mail, request.email, result);
-    await pool.query('UPDATE portal.identity_operation SET delivery_state = $2 WHERE operation_id = $1',
-      [operation.operation_id, delivered.delivery]);
-    return delivered;
+    return deliverActivation(pool, mail, request.email, result);
   };
 }
 

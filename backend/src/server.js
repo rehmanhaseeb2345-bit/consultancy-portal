@@ -5,6 +5,7 @@ const { loadConfig } = require('./config/env');
 const { identityConfig } = require('./config/identity');
 const { createPool } = require('./db/pool');
 const { hasExpectedSchema } = require('./db/readiness');
+const { createSesMailer } = require('./modules/identity/ses');
 const { createApiRouter } = require('./routes/api');
 const { createCognitoProvider } = require('./modules/identity/cognito');
 const { createManagedLogin } = require('./modules/identity/managed-login');
@@ -35,7 +36,10 @@ function run(config, identity, ownerSetup) {
       log({ level: 'error', event: 'owner_database_connection_failed' });
     })
     : undefined;
-  const router = createApiRouter(pool, provider, identity?.operationKey);
+  const invitations = identity?.mail
+    ? { mail: createSesMailer(identity.mail), origin: identity.origin }
+    : undefined;
+  const router = createApiRouter(pool, provider, identity?.operationKey, invitations);
   if (provider) {
     const bootstrap = ownerPool ? token => bootstrapOwner(ownerPool, provider, ownerSetup, token) : undefined;
     router.use(createHarness(identity, provider, createManagedLogin(identity), bootstrap));

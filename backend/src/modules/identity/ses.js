@@ -10,10 +10,15 @@ function createSesMailer({ region, from, inviteBaseUrl, allowedRecipients },
       base.username || base.password || base.search || base.hash || !allowed.size) {
     throw new Error('Development activation email requires a loopback URL and an allowed recipient list');
   }
+  function checkRecipient(email) {
+    const recipient = canonicalEmail(email);
+    if (!allowed.has(recipient)) throw denied();
+    return recipient;
+  }
   return {
+    checkRecipient,
     async sendActivation({ email, invitationId, secret }) {
-      const recipient = canonicalEmail(email);
-      if (!allowed.has(recipient)) throw denied();
+      const recipient = checkRecipient(email);
       const url = new URL(base);
       url.hash = new URLSearchParams({ invitation: invitationId, secret }).toString();
       await client.send(new SendEmailCommand({

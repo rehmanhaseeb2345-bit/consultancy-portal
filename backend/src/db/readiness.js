@@ -1,4 +1,5 @@
-const expectedMigrations = ['0001_baseline.cjs', '0002_identity.cjs', '0003_client_registration.cjs'];
+const expectedMigrations = ['0001_baseline.cjs', '0002_identity.cjs', '0003_client_registration.cjs',
+  '0004_invitation_delivery.cjs'];
 
 async function hasExpectedSchema(pool) {
   const { rows: [row] } = await pool.query(
@@ -14,6 +15,8 @@ async function hasExpectedSchema(pool) {
             (SELECT ROW(invitation_id, invitee_account_id, issued_by_account_id, issued_at, expires_at,
                         redeemed_at, revoked_at, proof_digest)
              FROM portal.account_invitation LIMIT 0) AS invitation_columns,
+            (SELECT ROW(invitation_id, activation_state, welcome_state)
+             FROM portal.invitation_delivery LIMIT 0) AS delivery_columns,
             (SELECT ROW(audit_event_id, actor_account_id, actor_kind, action, target_kind, target_key, occurred_at)
              FROM portal.audit_event LIMIT 0) AS audit_columns,
             (SELECT ROW(operation_id, actor_account_id, request_key, operation_kind, target_key, request_fingerprint,

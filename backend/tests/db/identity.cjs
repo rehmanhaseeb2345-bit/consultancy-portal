@@ -11,6 +11,7 @@ const { authenticate, invalid } = require('../../src/modules/identity/access');
 const { readClient } = require('../../src/modules/identity/clients');
 const { invitationDigest, resendInvitation, revokeInvitation } = require('../../src/modules/identity/invitations');
 const { createProvisioner } = require('../../src/modules/identity/provisioning');
+const { verifyInvitations } = require('./invitations.cjs');
 const { bootstrapOwner } = require('../../src/modules/identity/bootstrap');
 
 const fixture = n => '00000000-0000-0000-0000-' + n.toString(16).padStart(12, '0');
@@ -242,14 +243,14 @@ async function verify(pool) {
   await assert.rejects(revokeInvitation(pool, employee, issued.invitation_id), { status: 403 });
   await assert.rejects(revokeInvitation(pool, client, recovered.invitation_id), { status: 403 });
   assert.deepEqual(await count(), after);
-  const replacement = await resendInvitation(pool, provider, mailer, employee, recovered.invitation_id);
+  const replacement = await resendInvitation(pool, provider, mailer, employee, recovered.invitation_id, { operationKey: options.operationKey });
   assert.notEqual(replacement.invitation_id, recovered.invitation_id);
   assert.notEqual(mail[0].secret, mail[2].secret);
   assert.equal((await revokeInvitation(pool, owner, replacement.invitation_id)).revoked, true);
   const revoked = await count();
   await revokeInvitation(pool, owner, replacement.invitation_id);
   assert.deepEqual(await count(), revoked);
-  const staffReplacement = await resendInvitation(pool, provider, mailer, owner, issued.invitation_id);
+  const staffReplacement = await resendInvitation(pool, provider, mailer, owner, issued.invitation_id, { operationKey: options.operationKey });
   await revokeInvitation(pool, owner, staffReplacement.invitation_id);
 
   foreignMarker = true;
@@ -289,6 +290,7 @@ async function verify(pool) {
   await insert(randomBytes(32));
   await assert.rejects(insert(randomBytes(32)), { code: '23505', constraint: 'uq_open_invitation' });
 
+  await verifyInvitations(pool, provider);
   console.log('Verified identity access, invitation scope, lost-response recovery, proof and runtime grants');
 }
 

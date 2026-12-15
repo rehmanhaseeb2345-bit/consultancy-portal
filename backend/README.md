@@ -21,7 +21,7 @@ The country response contains Testland A and Testland B with their IDs. For live
 
 ## Verify the backend
 
-Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The verifier starts and removes a separate test container. It checks the original schema at `0001`, then compares a populated upgrade with a fresh database at `0003`. [Phase 00 verification record](docs/00.7-verification.md)
+Run `npm test` for configuration and HTTP tests, then `npm run db:verify` for the PostgreSQL integration suite. The verifier starts and removes a separate test container. It checks the original schema at `0001`, then compares a populated upgrade with a fresh database at `0004`. [Phase 00 verification record](docs/00.7-verification.md)
 
 `npm run db:local` is the normal way to apply pending migrations and seed local data. To migrate an already provisioned database on its own, use the migration owner credential with `npm run db:migrate`. [Migration instructions](docs/00.2.3-baseline.md)
 
@@ -38,6 +38,24 @@ Send `POST /api/v1/clients` with an owner or employee bearer token, `Content-Typ
 ```
 
 `contact_email` and `preferred_language` are optional. A successful registration returns `201`, a client reference and `has_login: false`. Staff can register people with shared contact details using separate request keys. With `GET /api/v1/clients/:clientId`, owners can read any client and employees can read clients they registered. Clients use `GET /api/v1/clients/me` to read the record linked to their signed-in account.
+
+## Account invitations (01.5)
+
+Use an active staff bearer token. Browser requests must use the configured portal origin. Both creation routes require JSON and a UUID `Idempotency-Key`. Retry the same request with the same key and keep `OPERATION_HMAC_KEY` stable.
+
+| Route under `/api/v1` | Purpose |
+| --- | --- |
+| `POST /staff/invitations` | Owner invites an employee with `email` and `display_name`. |
+| `POST /clients/:clientId/invitations` | Owner or registering employee supplies the login `email` for an existing client. |
+| `GET /identity-operations/:id` | Check the original operation using the returned Location. Reading status does not retry a request. |
+| `POST /invitations/:id/resend` | Replace the link. Only request `{"resend_welcome":true}` for a lost or expired temporary password. Only accounts still awaiting a password change receive a new welcome. |
+| `POST /invitations/:id/revoke` | Cancel the pending link. |
+
+Creation returns 201 when the account and invitation are saved. Access remains pending. A 202 means the operation is pending or needs review. Investigate `review_required` before any further action. Never automatically link an existing login by email. Delivery marked `accepted` means the mail service accepted the request. Check the inbox separately. An uncertain send stays `unknown`.
+
+Configure `SES_REGION`, `IDENTITY_FROM_EMAIL` and `INVITE_BASE_URL` as shown in `.env.example`. Set `INVITE_ALLOWED_RECIPIENTS` to a comma-separated list of controlled test addresses. It defaults to the sender. Request limits are per server process and reset every minute. Links expire after 24 hours. Open the complete link on the computer running the portal. The local page removes the secret from the address bar and carries it through sign-in. Redemption belongs to 01.6.
+
+The automated tests use simulated AWS responses. For a live check, use an active authorised account and a separate unused, verified and allowed inbox. Confirm receipt of both the Cognito welcome and the portal link. Keep passwords and complete invitation links private.
 
 ## Project files
 

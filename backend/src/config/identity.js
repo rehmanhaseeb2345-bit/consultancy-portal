@@ -1,3 +1,5 @@
+const { canonicalEmail } = require('../modules/identity/access');
+
 function required(env, name) {
   const value = env[name]?.trim();
   if (!value) throw new Error(name + ' is required for Cognito');
@@ -34,7 +36,16 @@ function identityConfig(env, { host, port }) {
   if (!/^[a-fA-F0-9]{64}$/.test(operationKey)) {
     throw new Error('OPERATION_HMAC_KEY must contain 32 bytes encoded as hexadecimal');
   }
+  let mail;
+  if (env.IDENTITY_FROM_EMAIL || env.INVITE_BASE_URL || env.INVITE_ALLOWED_RECIPIENTS) {
+    const inviteBaseUrl = required(env, 'INVITE_BASE_URL');
+    if (inviteBaseUrl !== origin + '/auth/activate') throw new Error('Invalid local invitation URL');
+    const from = canonicalEmail(required(env, 'IDENTITY_FROM_EMAIL'));
+    const allowedRecipients = (env.INVITE_ALLOWED_RECIPIENTS ?? from).split(',').map(canonicalEmail);
+    mail = { region: required(env, 'SES_REGION'), from, inviteBaseUrl, allowedRecipients };
+  }
   return {
+    mail,
     region, userPoolId, clientId, domain: domain.origin, apiScope,
     operationKey: Buffer.from(operationKey, 'hex'),
     audience: env.API_RESOURCE_AUDIENCE?.trim() || undefined,

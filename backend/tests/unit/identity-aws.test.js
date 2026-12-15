@@ -106,6 +106,35 @@ test('the live Cognito lookup maps identity fields and distinguishes rejected se
   await assert.rejects(provider.hasTotp('identity-token'), { status: 503 });
 });
 
+test('invitation settings pin the activation link and restrict development recipients', () => {
+  const settings = { ...env, SES_REGION: env.AWS_REGION, IDENTITY_FROM_EMAIL: 'from@example.test',
+    INVITE_BASE_URL: 'http://127.0.0.1:3000/auth/activate' };
+  assert.deepEqual(identityConfig(settings, serverSettings).mail.allowedRecipients, ['from@example.test']);
+  assert.throws(() => identityConfig({ ...settings, INVITE_ALLOWED_RECIPIENTS: 'broken' }, serverSettings));
+  assert.throws(() => identityConfig({ ...settings, INVITE_BASE_URL: 'http://127.0.0.1:3001/auth/activate' }, serverSettings));
+});
+
+test('Cognito invitation creation binds the operation and only an explicit resend requests a new welcome', async () => {
+  const requests = [];
+  const provider = createCognitoProvider(config, {
+    verifier: {}, client: { async send(command) {
+      requests.push(command.input);
+      return { User: { Username: 'opaque', Attributes: [
+        { Name: 'sub', Value: 'subject' }, ...(command.input.UserAttributes ?? []),
+      ] } };
+    } },
+  });
+  const result = await provider.createPending({ email: 'person@example.test', operationId: 'marker' });
+  assert.equal(result.operationId, 'marker');
+  assert.equal(result.emailVerified, false);
+  assert.equal(requests[0].MessageAction, undefined);
+  assert.deepEqual(requests[0].DesiredDeliveryMediums, ['EMAIL']);
+  await provider.resendWelcome(result.username);
+  assert.equal(requests[1].MessageAction, 'RESEND');
+  assert.equal(requests[1].Username, 'opaque');
+  assert.equal(requests[1].UserAttributes, undefined);
+});
+
 test('SES adapter limits recipients and puts invitation proof in a fragment', async () => {
   let request;
   const mail = createSesMailer({ region: 'ap-south-1', from: 'from@example.test',
@@ -168,13 +197,24 @@ test('the browser harness reaches the bearer-only account route without exposing
   assert.ok(!preview.headers.get('set-cookie'));
   const unknownOrigin = await request('/auth/sign-in', { method: 'POST', headers: { Origin: 'null' } });
   assert.equal(unknownOrigin.status, 403);
-  const start = await request('/auth/sign-in', { method: 'POST', headers: trusted });
+  const landing = await request('/auth/activate');
+  assert.match(await landing.text(), /history.replaceState/);
+  assert.match(landing.headers.get('content-security-policy'), /script-src 'nonce-/);
+  const submit = secret => request('/auth/sign-in', { method: 'POST', headers: trusted,
+    body: new URLSearchParams({ invitation: '00000000-0000-4000-8000-000000000001', secret }) });
+  assert.equal((await submit('invalid')).status, 400);
+  const proof = 'A'.repeat(43);
+  const start = await submit(proof);
+  assert.ok(!start.headers.get('location').includes(proof));
   assert.equal(start.status, 303);
   const callback = await request('/auth/callback?code=example&state=test-state', { headers: { Cookie: cookie(start) } });
   assert.equal(callback.headers.get('location'), '/auth');
   assert.equal(callback.headers.get('referrer-policy'), 'no-referrer');
   assert.equal((await request('/auth/callback?code=example&state=test-state', { headers: { Cookie: cookie(start) } })).status, 400);
   const headers = { ...trusted, Cookie: cookie(callback) };
+  const signedIn = await (await request('/auth', { headers })).text();
+  assert.match(signedIn, /pending activation/);
+  assert.ok(!signedIn.includes(proof));
   const me = await request('/auth/me', { headers });
   assert.equal(me.status, 200);
   assert.equal(me.headers.get('cache-control'), 'no-store');

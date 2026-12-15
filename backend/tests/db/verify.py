@@ -24,6 +24,7 @@ IMAGE = "postgres:16-alpine"
 BASELINE = "0001_baseline.cjs"
 IDENTITY = "0002_identity.cjs"
 REGISTRATION = "0003_client_registration.cjs"
+DELIVERY = "0004_invitation_delivery.cjs"
 # IDs are positions among the original GAP rows in sql-results.csv.
 DB_RULES = {1: "check_client_account", 9: "check_task_zone", 23: "uq_pending_email_attempt",
             **{i: "check_notification_case" for i in range(13, 18)}}
@@ -234,8 +235,8 @@ def verify(container, admin_password):
             and sql("SELECT to_jsonb(i) FROM portal.account_invitation i ORDER BY invitation_id") == before,
             "Migration failure changed the baseline or its invitation history")
     sql("DROP TABLE portal.identity_operation")
-    ledger = [BASELINE, IDENTITY, REGISTRATION]
-    apply("portal_test", [IDENTITY, REGISTRATION], ledger)
+    ledger = [BASELINE, IDENTITY, REGISTRATION, DELIVERY]
+    apply("portal_test", [IDENTITY, REGISTRATION, DELIVERY], ledger)
     apply("portal_dev", ledger, ledger)
     require(sql(stable) == unchanged, "Upgrade changed existing identity or terminal history")
     require(sql("""SELECT count(*) FROM portal.account_invitation
